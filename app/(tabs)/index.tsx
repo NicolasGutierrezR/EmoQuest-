@@ -27,7 +27,7 @@ export default function HomeScreen() {
   const nivel = useGameStore((s) => s.nivel);
   const xpTotal = useGameStore((s) => s.xpTotal);
   const misionesCompletadas = useGameStore((s) => s.misionesCompletadas);
-  const { xpParaSiguienteNivel, progresoNivel } = useXP();
+  const { xpParaSiguienteNivel, xpEnNivelActual } = useXP();
   const { rachaActual, puedeRegistrarHoy } = useStreak();
 
   // Misión del día: primera misión no completada del nivel actual (o menor)
@@ -35,8 +35,8 @@ export default function HomeScreen() {
     (m) => m.nivel <= nivel && !misionesCompletadas.includes(m.id)
   );
 
-  const xpMax = xpParaSiguienteNivel(nivel);
-  const xpEnNivel = xpTotal - (nivel - 1) * 200;
+  const xpMax = 200; // XP constante por nivel (Math.floor(xp/200)+1)
+  const xpEnNivel = xpEnNivelActual;
 
   const hora = new Date().getHours();
   const saludo =

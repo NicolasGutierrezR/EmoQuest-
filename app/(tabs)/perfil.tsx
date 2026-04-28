@@ -31,14 +31,14 @@ export default function PerfilScreen() {
   const misionesCompletadas = useGameStore((s) => s.misionesCompletadas);
   const insigniasObtenidas = useGameStore((s) => s.insigniasObtenidas);
   const setNombreUsuario = useGameStore((s) => s.setNombreUsuario);
-  const { xpParaSiguienteNivel } = useXP();
+  const { xpParaSiguienteNivel, xpEnNivelActual } = useXP();
   const { rachaActual } = useStreak();
 
   const [modalNombre, setModalNombre] = useState(false);
   const [nuevoNombre, setNuevoNombre] = useState(nombreUsuario);
 
-  const xpMax = xpParaSiguienteNivel(nivel);
-  const xpEnNivel = Math.max(0, xpTotal - (nivel - 1) * 200);
+  const xpMax = 200; // XP constante por nivel
+  const xpEnNivel = xpEnNivelActual;
 
   const guardarNombre = () => {
     const nombreLimpio = nuevoNombre.trim();

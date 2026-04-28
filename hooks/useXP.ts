@@ -31,8 +31,10 @@ export function useXP() {
 
   /**
    * XP restante para el siguiente nivel
+   * Fórmula: XP_siguiente_nivel - XP_acumulado_en_nivel_actual
    */
-  const xpRestante = xpParaSiguienteNivel(nivel) - (xpTotal % (nivel * 200 || 200));
+  const xpEnNivelActual = xpTotal - (nivel - 1) * 200;
+  const xpRestante = 200 - xpEnNivelActual;
 
   return {
     xpTotal,
@@ -41,5 +43,6 @@ export function useXP() {
     xpParaSiguienteNivel,
     progresoNivel,
     xpRestante: Math.max(0, xpRestante),
+    xpEnNivelActual: Math.max(0, xpEnNivelActual),
   };
 }

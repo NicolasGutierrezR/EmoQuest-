@@ -1,5 +1,5 @@
-import React, { useEffect } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { View, Text, StyleSheet, LayoutChangeEvent } from 'react-native';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -20,6 +20,7 @@ interface XPBarProps {
  */
 export default function XPBar({ xpActual, xpMaximo, nivel }: XPBarProps) {
   const progreso = useSharedValue(0);
+  const [anchoBarra, setAnchoBarra] = useState(0);
 
   // Calcula el porcentaje de progreso dentro del nivel actual
   const porcentaje = Math.min(xpActual / Math.max(xpMaximo, 1), 1);
@@ -33,10 +34,15 @@ export default function XPBar({ xpActual, xpMaximo, nivel }: XPBarProps) {
   }, [porcentaje, progreso]);
 
   const estiloBarraRelleno = useAnimatedStyle(() => ({
-    width: `${progreso.value * 100}%` as `${number}%`,
+    // Usar valores numéricos (píxeles) para compatibilidad con Reanimated 2
+    width: progreso.value * anchoBarra,
   }));
 
   const xpRestante = Math.max(xpMaximo - xpActual, 0);
+
+  const onLayout = (e: LayoutChangeEvent) => {
+    setAnchoBarra(e.nativeEvent.layout.width);
+  };
 
   return (
     <View style={styles.contenedor}>
@@ -48,7 +54,7 @@ export default function XPBar({ xpActual, xpMaximo, nivel }: XPBarProps) {
           {xpActual} / {xpMaximo} XP
         </Text>
       </View>
-      <View style={styles.barraFondo}>
+      <View style={styles.barraFondo} onLayout={onLayout}>
         <Animated.View style={[styles.barraRelleno, estiloBarraRelleno]} />
       </View>
       <Text style={styles.textoRestante}>{xpRestante} XP para el siguiente nivel</Text>
