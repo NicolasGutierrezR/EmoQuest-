@@ -1,0 +1,29 @@
+{
+  "expo": {
+    "name": "EmoQuest",
+    "slug": "emoquest",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#7C6FE0"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#7C6FE0"
+      },
+      "package": "com.emoquest.app"
+    },
+    "plugins": [
+      "expo-router"
+    ],
+    "scheme": "emoquest",
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
