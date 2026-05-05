@@ -1,10 +1,5 @@
-import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import Animated, {
-  useSharedValue,
-  useAnimatedStyle,
-  withSpring,
-} from 'react-native-reanimated';
+import React, { useRef } from 'react';
+import { View, Text, TouchableOpacity, StyleSheet, Animated } from 'react-native';
 import { Colors } from '../constants/colors';
 
 interface EmojiSelectorProps {
@@ -40,17 +35,13 @@ interface EmojiItemProps {
 }
 
 const EmojiItem: React.FC<EmojiItemProps> = ({ emoji, seleccionado, onPress }) => {
-  const escala = useSharedValue(1);
-
-  const estiloAnimado = useAnimatedStyle(() => ({
-    transform: [{ scale: escala.value }],
-  }));
+  const escala = useRef(new Animated.Value(1)).current;
 
   const handlePress = () => {
-    // Animación de escala al seleccionar (Reanimated 2)
-    escala.value = withSpring(1.25, { damping: 6, stiffness: 200 }, () => {
-      escala.value = withSpring(1, { damping: 8 });
-    });
+    Animated.sequence([
+      Animated.spring(escala, { toValue: 1.25, damping: 6, stiffness: 200, useNativeDriver: true }),
+      Animated.spring(escala, { toValue: 1, damping: 8, useNativeDriver: true }),
+    ]).start();
     onPress();
   };
 
@@ -60,7 +51,7 @@ const EmojiItem: React.FC<EmojiItemProps> = ({ emoji, seleccionado, onPress }) =
         style={[
           styles.emojiEnvoltorio,
           seleccionado && styles.emojiSeleccionado,
-          estiloAnimado,
+          { transform: [{ scale: escala }] },
         ]}
       >
         <Text style={styles.emoji}>{emoji}</Text>

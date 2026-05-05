@@ -1,11 +1,5 @@
-import React, { useEffect } from 'react';
-import { View, Text, Modal, TouchableOpacity, StyleSheet } from 'react-native';
-import Animated, {
-  useSharedValue,
-  useAnimatedStyle,
-  withSpring,
-  withTiming,
-} from 'react-native-reanimated';
+import React, { useEffect, useRef } from 'react';
+import { View, Text, Modal, TouchableOpacity, StyleSheet, Animated } from 'react-native';
 import { Colors } from '../constants/colors';
 import type { Insignia } from '../types';
 
@@ -25,23 +19,25 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
   insignia,
   onCerrar,
 }) => {
-  const escala = useSharedValue(0.8);
-  const opacidad = useSharedValue(0);
+  const escala = useRef(new Animated.Value(0.8)).current;
+  const opacidad = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     if (visible) {
-      escala.value = withSpring(1, { damping: 12, stiffness: 100 });
-      opacidad.value = withTiming(1, { duration: 300 });
+      Animated.parallel([
+        Animated.spring(escala, { toValue: 1, damping: 12, stiffness: 100, useNativeDriver: true }),
+        Animated.timing(opacidad, { toValue: 1, duration: 300, useNativeDriver: true }),
+      ]).start();
     } else {
-      escala.value = 0.8;
-      opacidad.value = 0;
+      escala.setValue(0.8);
+      opacidad.setValue(0);
     }
   }, [visible]);
 
-  const estiloAnimado = useAnimatedStyle(() => ({
-    transform: [{ scale: escala.value }],
-    opacity: opacidad.value,
-  }));
+  const estiloAnimado = {
+    transform: [{ scale: escala }],
+    opacity: opacidad,
+  };
 
   return (
     <Modal visible={visible} transparent animationType="none" onRequestClose={onCerrar}>

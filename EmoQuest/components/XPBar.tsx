@@ -1,11 +1,5 @@
-import React, { useEffect } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
-import Animated, {
-  useSharedValue,
-  useAnimatedStyle,
-  withTiming,
-  Easing,
-} from 'react-native-reanimated';
+import React, { useEffect, useRef } from 'react';
+import { View, Text, StyleSheet, Animated, Easing } from 'react-native';
 import { Colors } from '../constants/colors';
 
 interface XPBarProps {
@@ -16,20 +10,25 @@ interface XPBarProps {
 
 // Octalysis CD2: la barra de progreso animada hace el avance tangible y motivador
 export const XPBar: React.FC<XPBarProps> = ({ xpActual, xpMaximo, nivel }) => {
-  const progreso = useSharedValue(0);
+  const progreso = useRef(new Animated.Value(0)).current;
   const porcentaje = Math.min(xpActual / xpMaximo, 1);
   const xpRestante = Math.max(xpMaximo - xpActual, 0);
 
   useEffect(() => {
-    progreso.value = withTiming(porcentaje, {
+    Animated.timing(progreso, {
+      toValue: porcentaje,
       duration: 800,
       easing: Easing.out(Easing.cubic),
-    });
+      useNativeDriver: false,
+    }).start();
   }, [porcentaje]);
 
-  const barraAnimada = useAnimatedStyle(() => ({
-    width: `${progreso.value * 100}%`,
-  }));
+  const barraAnimada = {
+    width: progreso.interpolate({
+      inputRange: [0, 1],
+      outputRange: ['0%', '100%'],
+    }),
+  };
 
   return (
     <View style={styles.contenedor}>

@@ -5,14 +5,8 @@ import {
   ScrollView,
   TouchableOpacity,
   StyleSheet,
+  Animated,
 } from 'react-native';
-import Animated, {
-  useSharedValue,
-  useAnimatedStyle,
-  withSpring,
-  withTiming,
-  withDelay,
-} from 'react-native-reanimated';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useGameStore } from '../store/useGameStore';
@@ -37,12 +31,12 @@ export default function FeedbackScreen() {
   const opcion = mision?.opciones.find((o) => o.id === opcionId);
 
   // Animaciones de entrada
-  const escalaCard = useSharedValue(0.85);
-  const opacidadCard = useSharedValue(0);
-  const escalaXP = useSharedValue(0.5);
-  const opacidadXP = useSharedValue(0);
-  const escalaInsignia = useSharedValue(0);
-  const opacidadInsignia = useSharedValue(0);
+  const escalaCard = useRef(new Animated.Value(0.85)).current;
+  const opacidadCard = useRef(new Animated.Value(0)).current;
+  const escalaXP = useRef(new Animated.Value(0.5)).current;
+  const opacidadXP = useRef(new Animated.Value(0)).current;
+  const escalaInsignia = useRef(new Animated.Value(0)).current;
+  const opacidadInsignia = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     if (!mision || !opcion) return;
@@ -54,32 +48,44 @@ export default function FeedbackScreen() {
     }
 
     // Animaciones secuenciales de entrada
-    escalaCard.value = withSpring(1, { damping: 12, stiffness: 100 });
-    opacidadCard.value = withTiming(1, { duration: 400 });
+    Animated.parallel([
+      Animated.spring(escalaCard, { toValue: 1, damping: 12, stiffness: 100, useNativeDriver: true }),
+      Animated.timing(opacidadCard, { toValue: 1, duration: 400, useNativeDriver: true }),
+    ]).start();
 
-    escalaXP.value = withDelay(300, withSpring(1, { damping: 8 }));
-    opacidadXP.value = withDelay(300, withTiming(1, { duration: 300 }));
+    Animated.sequence([
+      Animated.delay(300),
+      Animated.parallel([
+        Animated.spring(escalaXP, { toValue: 1, damping: 8, useNativeDriver: true }),
+        Animated.timing(opacidadXP, { toValue: 1, duration: 300, useNativeDriver: true }),
+      ]),
+    ]).start();
 
     if (mision.insigniaDesbloqueada) {
-      escalaInsignia.value = withDelay(600, withSpring(1, { damping: 8 }));
-      opacidadInsignia.value = withDelay(600, withTiming(1, { duration: 300 }));
+      Animated.sequence([
+        Animated.delay(600),
+        Animated.parallel([
+          Animated.spring(escalaInsignia, { toValue: 1, damping: 8, useNativeDriver: true }),
+          Animated.timing(opacidadInsignia, { toValue: 1, duration: 300, useNativeDriver: true }),
+        ]),
+      ]).start();
     }
   }, []);
 
-  const estiloCard = useAnimatedStyle(() => ({
-    transform: [{ scale: escalaCard.value }],
-    opacity: opacidadCard.value,
-  }));
+  const estiloCard = {
+    transform: [{ scale: escalaCard }],
+    opacity: opacidadCard,
+  };
 
-  const estiloXP = useAnimatedStyle(() => ({
-    transform: [{ scale: escalaXP.value }],
-    opacity: opacidadXP.value,
-  }));
+  const estiloXP = {
+    transform: [{ scale: escalaXP }],
+    opacity: opacidadXP,
+  };
 
-  const estiloInsignia = useAnimatedStyle(() => ({
-    transform: [{ scale: escalaInsignia.value }],
-    opacity: opacidadInsignia.value,
-  }));
+  const estiloInsignia = {
+    transform: [{ scale: escalaInsignia }],
+    opacity: opacidadInsignia,
+  };
 
   if (!mision || !opcion) {
     return (

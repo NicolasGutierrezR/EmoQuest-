@@ -1,13 +1,5 @@
-import React, { useEffect } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
-import Animated, {
-  useSharedValue,
-  useAnimatedStyle,
-  withRepeat,
-  withSequence,
-  withTiming,
-  Easing,
-} from 'react-native-reanimated';
+import React, { useEffect, useRef } from 'react';
+import { View, Text, StyleSheet, Animated, Easing } from 'react-native';
 import { ColorPorNivel, Colors } from '../constants/colors';
 
 interface AvatarCircleProps {
@@ -18,23 +10,18 @@ interface AvatarCircleProps {
 // Octalysis CD2: el avatar visible refuerza la identidad del jugador y su progreso
 export const AvatarCircle: React.FC<AvatarCircleProps> = ({ nivel, emoji }) => {
   const colorBorde = ColorPorNivel[nivel] ?? Colors.primary;
-  const pulso = useSharedValue(1);
+  const pulso = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
-    // Animación de pulso suave (Reanimated 2)
-    pulso.value = withRepeat(
-      withSequence(
-        withTiming(1.06, { duration: 900, easing: Easing.inOut(Easing.ease) }),
-        withTiming(1.0, { duration: 900, easing: Easing.inOut(Easing.ease) })
-      ),
-      -1,
-      false
-    );
+    Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulso, { toValue: 1.06, duration: 900, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
+        Animated.timing(pulso, { toValue: 1.0, duration: 900, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
+      ])
+    ).start();
   }, []);
 
-  const estiloAnimado = useAnimatedStyle(() => ({
-    transform: [{ scale: pulso.value }],
-  }));
+  const estiloAnimado = { transform: [{ scale: pulso }] };
 
   return (
     <Animated.View
