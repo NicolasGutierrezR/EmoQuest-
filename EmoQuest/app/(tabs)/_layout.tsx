@@ -1,5 +1,7 @@
 import { Tabs } from 'expo-router';
 import { Colors } from '../../constants/colors';
+import React from 'react';
+import { Text, View } from 'react-native';
 
 export default function TabsLayout() {
   return (
@@ -8,14 +10,29 @@ export default function TabsLayout() {
         tabBarActiveTintColor: Colors.primary,
         tabBarInactiveTintColor: Colors.textTertiary,
         tabBarStyle: {
+          position: 'absolute',
+          bottom: 20,
+          left: 20,
+          right: 20,
+          height: 68,
+          borderRadius: 22,
           backgroundColor: Colors.surface,
-          borderTopColor: Colors.border,
-          height: 60,
-          paddingBottom: 8,
+          borderTopWidth: 0,
+          elevation: 24,
+          shadowColor: Colors.primaryDark,
+          shadowOffset: { width: 0, height: 4 },
+          shadowOpacity: 0.18,
+          shadowRadius: 24,
         },
         tabBarLabelStyle: {
           fontSize: 11,
-          fontWeight: '600',
+          fontWeight: '700',
+          letterSpacing: 0.2,
+          marginTop: -2,
+        },
+        tabBarItemStyle: {
+          borderRadius: 16,
+          marginHorizontal: 2,
         },
         headerShown: false,
       }}
@@ -24,46 +41,50 @@ export default function TabsLayout() {
         name="index"
         options={{
           title: 'Inicio',
-          tabBarIcon: ({ color }) => (
-            // Icono de casa en texto hasta integrar vector icons
-            <TabIcon emoji="🏠" color={color} />
-          ),
+          tabBarIcon: ({ focused }) => <TabIcon emoji="🏠" focused={focused} />,
         }}
       />
       <Tabs.Screen
         name="misiones"
         options={{
           title: 'Misiones',
-          tabBarIcon: ({ color }) => <TabIcon emoji="⚔️" color={color} />,
+          tabBarIcon: ({ focused }) => <TabIcon emoji="⚔️" focused={focused} />,
         }}
       />
       <Tabs.Screen
         name="diario"
         options={{
           title: 'Diario',
-          tabBarIcon: ({ color }) => <TabIcon emoji="📔" color={color} />,
+          tabBarIcon: ({ focused }) => <TabIcon emoji="📔" focused={focused} />,
         }}
       />
       <Tabs.Screen
         name="perfil"
         options={{
           title: 'Perfil',
-          tabBarIcon: ({ color }) => <TabIcon emoji="👤" color={color} />,
+          tabBarIcon: ({ focused }) => <TabIcon emoji="👤" focused={focused} />,
         }}
       />
     </Tabs>
   );
 }
 
-// Componente auxiliar para iconos de texto en lugar de vector icons
-import React from 'react';
-import { Text } from 'react-native';
-
 interface TabIconProps {
   emoji: string;
-  color: string;
+  focused: boolean;
 }
 
-const TabIcon: React.FC<TabIconProps> = ({ emoji }) => (
-  <Text style={{ fontSize: 20 }}>{emoji}</Text>
+const TabIcon: React.FC<TabIconProps> = ({ emoji, focused }) => (
+  <View
+    style={{
+      width: 40,
+      height: 28,
+      borderRadius: 14,
+      backgroundColor: focused ? Colors.primaryMuted : 'transparent',
+      justifyContent: 'center',
+      alignItems: 'center',
+    }}
+  >
+    <Text style={{ fontSize: 17 }}>{emoji}</Text>
+  </View>
 );

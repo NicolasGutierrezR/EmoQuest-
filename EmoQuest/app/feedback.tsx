@@ -14,24 +14,18 @@ import { misiones } from '../data/misiones';
 import { insignias } from '../data/insignias';
 import { Colors, ColorPorCompetencia, ColorLightPorCompetencia } from '../constants/colors';
 
-// Bisquerra: la retroalimentación post-misión cierra el ciclo de aprendizaje emocional
+// Bisquerra: la retroalimentacion post-mision cierra el ciclo de aprendizaje emocional
 export default function FeedbackScreen() {
-  const { misionId, opcionId } = useLocalSearchParams<{
-    misionId: string;
-    opcionId: string;
-  }>();
+  const { misionId, opcionId } = useLocalSearchParams<{ misionId: string; opcionId: string }>();
   const router = useRouter();
   const completarMision = useGameStore((s) => s.completarMision);
   const insigniasObtenidas = useGameStore((s) => s.insigniasObtenidas);
-  const misionesCompletadasAntes = useRef(
-    useGameStore.getState().misionesCompletadas.slice()
-  );
+  const misionesCompletadasAntes = useRef(useGameStore.getState().misionesCompletadas.slice());
 
   const mision = misiones.find((m) => m.id === misionId);
   const opcion = mision?.opciones.find((o) => o.id === opcionId);
 
-  // Animaciones de entrada
-  const escalaCard = useRef(new Animated.Value(0.85)).current;
+  const escalaCard = useRef(new Animated.Value(0.88)).current;
   const opacidadCard = useRef(new Animated.Value(0)).current;
   const escalaXP = useRef(new Animated.Value(0.5)).current;
   const opacidadXP = useRef(new Animated.Value(0)).current;
@@ -40,244 +34,186 @@ export default function FeedbackScreen() {
 
   useEffect(() => {
     if (!mision || !opcion) return;
-
-    // Completar la misión en el store (solo si no estaba completada antes)
     const yaCompletada = misionesCompletadasAntes.current.includes(misionId ?? '');
-    if (!yaCompletada && misionId && opcionId) {
-      completarMision(misionId, opcionId);
-    }
+    if (!yaCompletada && misionId && opcionId) completarMision(misionId, opcionId);
 
-    // Animaciones secuenciales de entrada
     Animated.parallel([
-      Animated.spring(escalaCard, { toValue: 1, damping: 12, stiffness: 100, useNativeDriver: true }),
-      Animated.timing(opacidadCard, { toValue: 1, duration: 400, useNativeDriver: true }),
+      Animated.spring(escalaCard, { toValue: 1, damping: 14, stiffness: 100, useNativeDriver: true }),
+      Animated.timing(opacidadCard, { toValue: 1, duration: 350, useNativeDriver: true }),
     ]).start();
 
     Animated.sequence([
-      Animated.delay(300),
+      Animated.delay(280),
       Animated.parallel([
         Animated.spring(escalaXP, { toValue: 1, damping: 8, useNativeDriver: true }),
-        Animated.timing(opacidadXP, { toValue: 1, duration: 300, useNativeDriver: true }),
+        Animated.timing(opacidadXP, { toValue: 1, duration: 280, useNativeDriver: true }),
       ]),
     ]).start();
 
     if (mision.insigniaDesbloqueada) {
       Animated.sequence([
-        Animated.delay(600),
+        Animated.delay(580),
         Animated.parallel([
           Animated.spring(escalaInsignia, { toValue: 1, damping: 8, useNativeDriver: true }),
-          Animated.timing(opacidadInsignia, { toValue: 1, duration: 300, useNativeDriver: true }),
+          Animated.timing(opacidadInsignia, { toValue: 1, duration: 280, useNativeDriver: true }),
         ]),
       ]).start();
     }
   }, []);
 
-  const estiloCard = {
-    transform: [{ scale: escalaCard }],
-    opacity: opacidadCard,
-  };
-
-  const estiloXP = {
-    transform: [{ scale: escalaXP }],
-    opacity: opacidadXP,
-  };
-
-  const estiloInsignia = {
-    transform: [{ scale: escalaInsignia }],
-    opacity: opacidadInsignia,
-  };
-
   if (!mision || !opcion) {
     return (
       <SafeAreaView style={styles.safeArea}>
-        <Text style={styles.errorTexto}>No se encontró la información de la misión.</Text>
+        <Text style={styles.errorTexto}>No se encontro la informacion de la mision.</Text>
       </SafeAreaView>
     );
   }
 
   const colorAcento = ColorPorCompetencia[mision.competencia];
   const colorFondo = ColorLightPorCompetencia[mision.competencia];
-
-  // Verificar si se desbloqueó la insignia de esta misión
   const insigniaDesbloqueada = mision.insigniaDesbloqueada
     ? insignias.find((i) => i.id === mision.insigniaDesbloqueada)
     : null;
-  const insigniaObtenida =
-    insigniaDesbloqueada &&
-    insigniasObtenidas.includes(insigniaDesbloqueada.id);
+  const insigniaObtenida = insigniaDesbloqueada && insigniasObtenidas.includes(insigniaDesbloqueada.id);
+
+  const resultadoEmoji = opcion.esOptima ? '🌟' : opcion.xpOtorgado >= 25 ? '✅' : '💡';
+  const resultadoLabel = opcion.esOptima ? '¡Respuesta óptima!' : opcion.xpOtorgado >= 25 ? 'Buena respuesta' : 'Sigue creciendo';
 
   return (
     <SafeAreaView style={styles.safeArea}>
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+
         {/* Icono de resultado */}
         <View style={styles.iconoContenedor}>
-          <Text style={styles.icono}>{opcion.esOptima ? '🌟' : opcion.xpOtorgado >= 25 ? '✅' : '💡'}</Text>
+          <Text style={styles.icono}>{resultadoEmoji}</Text>
+          <Text style={styles.resultadoLabel}>{resultadoLabel}</Text>
         </View>
 
-        {/* Tarjeta de feedback */}
-        <Animated.View style={[styles.feedbackCard, { borderLeftColor: colorAcento }, estiloCard]}>
-          <Text style={styles.feedbackLabel}>Tu respuesta</Text>
-          <Text style={styles.opcionElegida}>{opcion.texto}</Text>
-
-          <View style={styles.separador} />
-
-          <Text style={styles.feedbackLabel}>Reflexión teórica</Text>
-          {/* Bisquerra: la retroalimentación reflexiva conecta la vivencia con el conocimiento */}
-          <Text style={styles.feedbackTexto}>{opcion.feedback}</Text>
+        {/* Feedback card */}
+        <Animated.View
+          style={[
+            styles.feedbackCard,
+            { transform: [{ scale: escalaCard }], opacity: opacidadCard },
+          ]}
+        >
+          <View style={[styles.feedbackHeader, { backgroundColor: colorAcento }]}>
+            <Text style={styles.feedbackHeaderLabel}>TU RESPUESTA</Text>
+          </View>
+          <View style={styles.feedbackBody}>
+            <Text style={styles.opcionElegida}>{opcion.texto}</Text>
+            <View style={styles.separador} />
+            <Text style={styles.feedbackLabel}>REFLEXION TEORICA</Text>
+            <Text style={styles.feedbackTexto}>{opcion.feedback}</Text>
+          </View>
         </Animated.View>
 
         {/* XP ganado */}
-        <Animated.View style={[styles.xpCard, { backgroundColor: colorFondo }, estiloXP]}>
+        <Animated.View
+          style={[
+            styles.xpCard,
+            { backgroundColor: colorFondo, transform: [{ scale: escalaXP }], opacity: opacidadXP },
+          ]}
+        >
           <Text style={[styles.xpNumero, { color: colorAcento }]}>+{opcion.xpOtorgado} XP</Text>
-          <Text style={styles.xpLabel}>
-            {opcion.esOptima ? '¡Respuesta óptima!' : opcion.xpOtorgado >= 25 ? 'Buena respuesta' : 'Sigue creciendo'}
-          </Text>
+          <Text style={styles.xpLabel}>{resultadoLabel}</Text>
         </Animated.View>
 
         {/* Insignia desbloqueada */}
         {insigniaDesbloqueada && insigniaObtenida && (
-          <Animated.View style={[styles.insigniaCard, estiloInsignia]}>
+          <Animated.View
+            style={[
+              styles.insigniaCard,
+              { borderColor: colorAcento, transform: [{ scale: escalaInsignia }], opacity: opacidadInsignia },
+            ]}
+          >
             <Text style={styles.insigniaEmoji}>{insigniaDesbloqueada.emoji}</Text>
             <Text style={styles.insigniaTitulo}>¡Insignia desbloqueada!</Text>
-            <Text style={[styles.insigniaNombre, { color: colorAcento }]}>
-              {insigniaDesbloqueada.nombre}
-            </Text>
+            <Text style={[styles.insigniaNombre, { color: colorAcento }]}>{insigniaDesbloqueada.nombre}</Text>
             <Text style={styles.insigniaDesc}>{insigniaDesbloqueada.descripcion}</Text>
           </Animated.View>
         )}
 
-        {/* Botón de volver */}
+        {/* CTA */}
         <TouchableOpacity
           style={[styles.boton, { backgroundColor: colorAcento }]}
           onPress={() => router.push('/misiones')}
+          activeOpacity={0.88}
         >
           <Text style={styles.botonTexto}>Volver a misiones</Text>
         </TouchableOpacity>
+
       </ScrollView>
     </SafeAreaView>
   );
 }
 
+const cardShadow = {
+  elevation: 4,
+  shadowColor: Colors.primaryDark,
+  shadowOffset: { width: 0, height: 2 },
+  shadowOpacity: 0.1,
+  shadowRadius: 12,
+} as const;
+
 const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: Colors.background,
-  },
-  scroll: {
-    padding: 20,
-    paddingBottom: 40,
-    alignItems: 'center',
-  },
-  errorTexto: {
-    fontSize: 16,
-    color: Colors.textSecondary,
-    textAlign: 'center',
-    marginTop: 40,
-  },
-  iconoContenedor: {
-    marginBottom: 16,
-  },
-  icono: {
-    fontSize: 56,
-    textAlign: 'center',
-  },
+  safeArea: { flex: 1, backgroundColor: Colors.background },
+  scroll: { padding: 20, paddingBottom: 40, alignItems: 'center' },
+  errorTexto: { fontSize: 16, color: Colors.textSecondary, textAlign: 'center', marginTop: 40 },
+
+  iconoContenedor: { alignItems: 'center', marginBottom: 20 },
+  icono: { fontSize: 64, textAlign: 'center' },
+  resultadoLabel: { fontSize: 17, fontWeight: '800', color: Colors.textPrimary, marginTop: 8, letterSpacing: -0.3 },
+
   feedbackCard: {
     backgroundColor: Colors.surface,
-    borderRadius: 20,
-    padding: 20,
+    borderRadius: 24,
     width: '100%',
-    borderLeftWidth: 4,
     marginBottom: 16,
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.07,
-    shadowRadius: 6,
+    overflow: 'hidden',
+    ...cardShadow,
   },
-  feedbackLabel: {
+  feedbackHeader: {
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+  },
+  feedbackHeaderLabel: {
     fontSize: 11,
-    fontWeight: '600',
-    color: Colors.textTertiary,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-    marginBottom: 6,
+    fontWeight: '700',
+    color: 'rgba(255,255,255,0.9)',
+    letterSpacing: 1,
   },
-  opcionElegida: {
-    fontSize: 15,
-    color: Colors.textPrimary,
-    fontWeight: '600',
-    lineHeight: 22,
-    marginBottom: 14,
-  },
-  separador: {
-    height: 1,
-    backgroundColor: Colors.border,
-    marginBottom: 14,
-  },
-  feedbackTexto: {
-    fontSize: 14,
-    color: Colors.textSecondary,
-    lineHeight: 21,
-  },
+  feedbackBody: { padding: 20 },
+  opcionElegida: { fontSize: 15, color: Colors.textPrimary, fontWeight: '700', lineHeight: 22, marginBottom: 16 },
+  separador: { height: 1, backgroundColor: Colors.border, marginBottom: 16 },
+  feedbackLabel: { fontSize: 11, fontWeight: '700', color: Colors.textTertiary, letterSpacing: 1, marginBottom: 8 },
+  feedbackTexto: { fontSize: 14, color: Colors.textSecondary, lineHeight: 22 },
+
   xpCard: {
-    borderRadius: 20,
-    paddingVertical: 20,
-    paddingHorizontal: 32,
+    borderRadius: 24,
+    paddingVertical: 24,
+    paddingHorizontal: 40,
     alignItems: 'center',
     marginBottom: 16,
     width: '100%',
   },
-  xpNumero: {
-    fontSize: 40,
-    fontWeight: '900',
-  },
-  xpLabel: {
-    fontSize: 14,
-    color: Colors.textSecondary,
-    marginTop: 4,
-    fontWeight: '600',
-  },
+  xpNumero: { fontSize: 48, fontWeight: '900', letterSpacing: -1 },
+  xpLabel: { fontSize: 14, color: Colors.textSecondary, marginTop: 4, fontWeight: '600' },
+
   insigniaCard: {
     backgroundColor: Colors.surface,
-    borderRadius: 20,
-    padding: 20,
+    borderRadius: 24,
+    padding: 24,
     alignItems: 'center',
     marginBottom: 20,
     width: '100%',
     borderWidth: 2,
-    borderColor: Colors.primary,
+    ...cardShadow,
   },
-  insigniaEmoji: {
-    fontSize: 48,
-    marginBottom: 8,
-  },
-  insigniaTitulo: {
-    fontSize: 13,
-    color: Colors.textTertiary,
-    fontWeight: '600',
-    marginBottom: 4,
-  },
-  insigniaNombre: {
-    fontSize: 18,
-    fontWeight: '700',
-    marginBottom: 6,
-  },
-  insigniaDesc: {
-    fontSize: 13,
-    color: Colors.textSecondary,
-    textAlign: 'center',
-    lineHeight: 18,
-  },
-  boton: {
-    borderRadius: 16,
-    paddingVertical: 14,
-    paddingHorizontal: 32,
-    width: '100%',
-    alignItems: 'center',
-  },
-  botonTexto: {
-    color: Colors.surface,
-    fontWeight: '700',
-    fontSize: 16,
-  },
+  insigniaEmoji: { fontSize: 52, marginBottom: 10 },
+  insigniaTitulo: { fontSize: 13, color: Colors.textTertiary, fontWeight: '600', marginBottom: 4 },
+  insigniaNombre: { fontSize: 20, fontWeight: '800', marginBottom: 8, letterSpacing: -0.3 },
+  insigniaDesc: { fontSize: 13, color: Colors.textSecondary, textAlign: 'center', lineHeight: 19 },
+
+  boton: { borderRadius: 100, paddingVertical: 16, paddingHorizontal: 40, width: '100%', alignItems: 'center' },
+  botonTexto: { color: Colors.textInverse, fontWeight: '800', fontSize: 16 },
 });

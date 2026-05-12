@@ -17,7 +17,7 @@ const NOMBRE_COMPETENCIA: Record<string, string> = {
   bienestar:            'Bienestar',
 };
 
-// SDT (Deci & Ryan): mostrar el XP potencial activa la motivación extrínseca positiva
+// SDT: mostrar el XP potencial activa la motivacion extrinseca positiva
 export const MisionCard: React.FC<MisionCardProps> = ({ mision, onPress, completada }) => {
   const colorAcento = ColorPorCompetencia[mision.competencia];
   const colorFondo = ColorLightPorCompetencia[mision.competencia];
@@ -25,37 +25,35 @@ export const MisionCard: React.FC<MisionCardProps> = ({ mision, onPress, complet
 
   return (
     <TouchableOpacity
-      style={[styles.card, { borderLeftColor: colorAcento }]}
+      style={styles.card}
       onPress={onPress}
       disabled={completada}
-      activeOpacity={0.8}
+      activeOpacity={0.82}
     >
-      {/* Overlay de misión completada */}
+      {/* Overlay de completada */}
       {completada && (
         <View style={[styles.overlay, { backgroundColor: colorFondo }]}>
-          <Text style={[styles.overlayIcono, { color: colorAcento }]}>✓</Text>
-          <Text style={[styles.overlayTexto, { color: colorAcento }]}>
-            Completada · {xpMax} XP
-          </Text>
+          <Text style={[styles.overlayIcono, { color: colorAcento }]}>✅</Text>
+          <Text style={[styles.overlayTexto, { color: colorAcento }]}>Completada · +{xpMax} XP</Text>
         </View>
       )}
 
-      <View style={[styles.badgeCompetencia, { backgroundColor: colorFondo }]}>
-        <Text style={[styles.textoCompetencia, { color: colorAcento }]}>
-          {NOMBRE_COMPETENCIA[mision.competencia]}
-        </Text>
+      {/* Header strip */}
+      <View style={[styles.headerStrip, { backgroundColor: colorAcento }]}>
+        <View style={styles.competenciaBadge}>
+          <Text style={styles.textoCompetencia}>{NOMBRE_COMPETENCIA[mision.competencia]}</Text>
+        </View>
+        <Text style={styles.headerXP}>+{xpMax} XP</Text>
       </View>
 
-      <Text style={styles.titulo}>{mision.titulo}</Text>
-      <Text style={styles.descripcion} numberOfLines={2}>
-        {mision.descripcion}
-      </Text>
-
-      <View style={styles.pie}>
-        <Text style={styles.nivel}>Nivel {mision.nivel}</Text>
-        <Text style={[styles.xp, { color: colorAcento }]}>
-          Hasta {xpMax} XP
-        </Text>
+      {/* Content */}
+      <View style={styles.contenido}>
+        <Text style={styles.titulo}>{mision.titulo}</Text>
+        <Text style={styles.descripcion} numberOfLines={2}>{mision.descripcion}</Text>
+        <View style={styles.pie}>
+          <Text style={styles.nivel}>Nivel {mision.nivel}</Text>
+          <Text style={[styles.chevron, { color: colorAcento }]}>›</Text>
+        </View>
       </View>
     </TouchableOpacity>
   );
@@ -64,69 +62,47 @@ export const MisionCard: React.FC<MisionCardProps> = ({ mision, onPress, complet
 const styles = StyleSheet.create({
   card: {
     backgroundColor: Colors.surface,
-    borderRadius: 16,
-    padding: 16,
+    borderRadius: 20,
     marginVertical: 6,
     marginHorizontal: 16,
-    borderLeftWidth: 4,
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.08,
-    shadowRadius: 4,
     overflow: 'hidden',
+    elevation: 4,
+    shadowColor: Colors.primaryDark,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 12,
   },
   overlay: {
     ...StyleSheet.absoluteFillObject,
     justifyContent: 'center',
     alignItems: 'center',
-    borderRadius: 16,
-    opacity: 0.92,
+    borderRadius: 20,
+    opacity: 0.94,
     zIndex: 10,
   },
-  overlayIcono: {
-    fontSize: 32,
-    fontWeight: '700',
-  },
-  overlayTexto: {
-    fontSize: 14,
-    fontWeight: '600',
-    marginTop: 4,
-  },
-  badgeCompetencia: {
-    alignSelf: 'flex-start',
-    borderRadius: 12,
-    paddingHorizontal: 10,
-    paddingVertical: 3,
-    marginBottom: 8,
-  },
-  textoCompetencia: {
-    fontSize: 11,
-    fontWeight: '600',
-  },
-  titulo: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: Colors.textPrimary,
-    marginBottom: 4,
-  },
-  descripcion: {
-    fontSize: 13,
-    color: Colors.textSecondary,
-    marginBottom: 12,
-    lineHeight: 18,
-  },
-  pie: {
+  overlayIcono: { fontSize: 36, fontWeight: '800' },
+  overlayTexto: { fontSize: 14, fontWeight: '700', marginTop: 4 },
+
+  headerStrip: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 10,
   },
-  nivel: {
-    fontSize: 12,
-    color: Colors.textTertiary,
+  competenciaBadge: {
+    backgroundColor: 'rgba(255,255,255,0.22)',
+    borderRadius: 100,
+    paddingHorizontal: 10,
+    paddingVertical: 3,
   },
-  xp: {
-    fontSize: 13,
-    fontWeight: '700',
-  },
+  textoCompetencia: { fontSize: 11, fontWeight: '700', color: '#fff' },
+  headerXP: { fontSize: 13, fontWeight: '800', color: 'rgba(255,255,255,0.95)' },
+
+  contenido: { padding: 16 },
+  titulo: { fontSize: 16, fontWeight: '800', color: Colors.textPrimary, marginBottom: 4, letterSpacing: -0.2 },
+  descripcion: { fontSize: 13, color: Colors.textSecondary, marginBottom: 12, lineHeight: 19 },
+  pie: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  nivel: { fontSize: 12, color: Colors.textTertiary, fontWeight: '600' },
+  chevron: { fontSize: 16, fontWeight: '800' },
 });

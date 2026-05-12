@@ -15,8 +15,9 @@ export default function RootLayout() {
             headerShown: true,
             headerTitle: 'Misión',
             headerBackTitle: 'Volver',
-            headerStyle: { backgroundColor: '#f8f8fc' },
-            headerTintColor: '#7C6FE0',
+            headerStyle: { backgroundColor: '#F6F3FF' },
+            headerTintColor: '#6C47FF',
+            headerShadowVisible: false,
           }}
         />
         <Stack.Screen
@@ -25,8 +26,9 @@ export default function RootLayout() {
             headerShown: true,
             headerTitle: 'Resultado',
             headerBackTitle: 'Misiones',
-            headerStyle: { backgroundColor: '#f8f8fc' },
-            headerTintColor: '#7C6FE0',
+            headerStyle: { backgroundColor: '#F6F3FF' },
+            headerTintColor: '#6C47FF',
+            headerShadowVisible: false,
           }}
         />
       </Stack>

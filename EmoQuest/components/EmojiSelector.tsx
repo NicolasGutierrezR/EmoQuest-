@@ -7,13 +7,10 @@ interface EmojiSelectorProps {
   seleccionado: string;
 }
 
-// Los 5 emojis representan el espectro emocional básico (Bisquerra: vocabulario emocional)
+// Los 5 emojis representan el espectro emocional basico (Bisquerra: vocabulario emocional)
 const EMOJIS = ['😊', '😄', '😐', '😞', '😤'];
 
-export const EmojiSelector: React.FC<EmojiSelectorProps> = ({
-  onSelect,
-  seleccionado,
-}) => {
+export const EmojiSelector: React.FC<EmojiSelectorProps> = ({ onSelect, seleccionado }) => {
   return (
     <View style={styles.contenedor}>
       {EMOJIS.map((emoji) => (
@@ -39,7 +36,7 @@ const EmojiItem: React.FC<EmojiItemProps> = ({ emoji, seleccionado, onPress }) =
 
   const handlePress = () => {
     Animated.sequence([
-      Animated.spring(escala, { toValue: 1.25, damping: 6, stiffness: 200, useNativeDriver: true }),
+      Animated.spring(escala, { toValue: 1.3, damping: 5, stiffness: 220, useNativeDriver: true }),
       Animated.spring(escala, { toValue: 1, damping: 8, useNativeDriver: true }),
     ]).start();
     onPress();
@@ -55,21 +52,18 @@ const EmojiItem: React.FC<EmojiItemProps> = ({ emoji, seleccionado, onPress }) =
         ]}
       >
         <Text style={styles.emoji}>{emoji}</Text>
+        {seleccionado && <View style={styles.dot} />}
       </Animated.View>
     </TouchableOpacity>
   );
 };
 
 const styles = StyleSheet.create({
-  contenedor: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-    paddingVertical: 8,
-  },
+  contenedor: { flexDirection: 'row', justifyContent: 'space-around', paddingVertical: 8 },
   emojiEnvoltorio: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
+    width: 60,
+    height: 60,
+    borderRadius: 30,
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: Colors.background,
@@ -78,9 +72,20 @@ const styles = StyleSheet.create({
   },
   emojiSeleccionado: {
     borderColor: Colors.primary,
-    backgroundColor: Colors.primaryLight,
+    backgroundColor: Colors.primaryMuted,
+    shadowColor: Colors.primary,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 8,
+    elevation: 4,
   },
-  emoji: {
-    fontSize: 28,
+  emoji: { fontSize: 30 },
+  dot: {
+    position: 'absolute',
+    bottom: 4,
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: Colors.primary,
   },
 });

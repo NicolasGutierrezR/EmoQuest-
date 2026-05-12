@@ -17,17 +17,14 @@ export const XPBar: React.FC<XPBarProps> = ({ xpActual, xpMaximo, nivel }) => {
   useEffect(() => {
     Animated.timing(progreso, {
       toValue: porcentaje,
-      duration: 800,
+      duration: 900,
       easing: Easing.out(Easing.cubic),
       useNativeDriver: false,
     }).start();
   }, [porcentaje]);
 
   const barraAnimada = {
-    width: progreso.interpolate({
-      inputRange: [0, 1],
-      outputRange: ['0%', '100%'],
-    }),
+    width: progreso.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }),
   };
 
   return (
@@ -36,10 +33,12 @@ export const XPBar: React.FC<XPBarProps> = ({ xpActual, xpMaximo, nivel }) => {
         <View style={styles.nivelBadge}>
           <Text style={styles.nivelTexto}>Nv. {nivel}</Text>
         </View>
-        <Text style={styles.xpRestante}>{xpRestante} XP para el siguiente nivel</Text>
+        <Text style={styles.xpRestante}>{xpRestante} XP para subir</Text>
       </View>
       <View style={styles.barraFondo}>
-        <Animated.View style={[styles.barraRelleno, barraAnimada]} />
+        <Animated.View style={[styles.barraRelleno, barraAnimada]}>
+          <View style={styles.barraShimmer} />
+        </Animated.View>
       </View>
       <Text style={styles.xpTexto}>{xpActual} / {xpMaximo} XP</Text>
     </View>
@@ -47,47 +46,41 @@ export const XPBar: React.FC<XPBarProps> = ({ xpActual, xpMaximo, nivel }) => {
 };
 
 const styles = StyleSheet.create({
-  contenedor: {
-    width: '100%',
-    paddingVertical: 8,
-  },
+  contenedor: { width: '100%', paddingVertical: 6 },
   encabezado: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 6,
     justifyContent: 'space-between',
+    marginBottom: 8,
   },
   nivelBadge: {
-    backgroundColor: Colors.primaryDark,
-    borderRadius: 12,
-    paddingHorizontal: 10,
-    paddingVertical: 2,
+    backgroundColor: Colors.primary,
+    borderRadius: 100,
+    paddingHorizontal: 12,
+    paddingVertical: 3,
   },
-  nivelTexto: {
-    color: Colors.surface,
-    fontWeight: '700',
-    fontSize: 12,
-  },
-  xpRestante: {
-    color: Colors.textSecondary,
-    fontSize: 12,
-  },
+  nivelTexto: { color: Colors.surface, fontWeight: '800', fontSize: 12 },
+  xpRestante: { color: Colors.textTertiary, fontSize: 12, fontWeight: '500' },
   barraFondo: {
-    height: 12,
+    height: 14,
     backgroundColor: Colors.border,
-    borderRadius: 8,
+    borderRadius: 100,
     overflow: 'hidden',
   },
   barraRelleno: {
     height: '100%',
-    borderRadius: 8,
-    // Degradado simulado con color sólido (primary → primaryDark)
+    borderRadius: 100,
     backgroundColor: Colors.primary,
+    overflow: 'hidden',
   },
-  xpTexto: {
-    color: Colors.textTertiary,
-    fontSize: 11,
-    marginTop: 4,
-    textAlign: 'right',
+  barraShimmer: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: '50%',
+    backgroundColor: 'rgba(255,255,255,0.3)',
+    borderRadius: 100,
   },
+  xpTexto: { color: Colors.textTertiary, fontSize: 11, marginTop: 5, textAlign: 'right', fontWeight: '500' },
 });

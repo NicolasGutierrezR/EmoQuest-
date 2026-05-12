@@ -14,7 +14,7 @@ import { useStreak } from '../../hooks/useStreak';
 import { AvatarCircle } from '../../components/AvatarCircle';
 import { XPBar } from '../../components/XPBar';
 import { misiones } from '../../data/misiones';
-import { Colors } from '../../constants/colors';
+import { Colors, ColorPorCompetencia } from '../../constants/colors';
 
 // Home: punto central de la experiencia gamificada (Octalysis CD2 + CD8)
 export default function HomeScreen() {
@@ -22,10 +22,9 @@ export default function HomeScreen() {
   const nombreUsuario = useGameStore((s) => s.nombreUsuario);
   const nivel = useGameStore((s) => s.nivel);
   const misionesCompletadas = useGameStore((s) => s.misionesCompletadas);
-  const { xpTotal, xpParaSiguienteNivel, progresoNivel, xpEnNivelActual, xpRangoNivel } = useXP();
+  const { xpTotal, xpEnNivelActual, xpRangoNivel } = useXP();
   const { rachaActual, puedeRegistrarHoy } = useStreak();
 
-  // Misión del día: primera misión del nivel actual no completada
   const misionDelDia = misiones.find(
     (m) => m.nivel === nivel && !misionesCompletadas.includes(m.id)
   ) ?? misiones.find((m) => !misionesCompletadas.includes(m.id));
@@ -34,10 +33,20 @@ export default function HomeScreen() {
   const saludo =
     hora < 12 ? 'Buenos días' : hora < 18 ? 'Buenas tardes' : 'Buenas noches';
 
+  const misionColor = misionDelDia
+    ? ColorPorCompetencia[misionDelDia.competencia]
+    : Colors.primary;
+  const misionXPMax = misionDelDia
+    ? Math.max(...misionDelDia.opciones.map((o) => o.xpOtorgado))
+    : 0;
+
   return (
     <SafeAreaView style={styles.safeArea}>
-      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        {/* Encabezado */}
+      <ScrollView
+        contentContainerStyle={styles.scroll}
+        showsVerticalScrollIndicator={false}
+      >
+        {/*  Encabezado  */}
         <View style={styles.encabezado}>
           <View>
             <Text style={styles.saludo}>{saludo},</Text>
@@ -46,8 +55,8 @@ export default function HomeScreen() {
           <AvatarCircle nivel={nivel} emoji="🧠" />
         </View>
 
-        {/* Barra de XP */}
-        <View style={styles.tarjeta}>
+        {/*  XP  */}
+        <View style={styles.xpCard}>
           <XPBar
             xpActual={xpEnNivelActual}
             xpMaximo={xpRangoNivel}
@@ -55,69 +64,96 @@ export default function HomeScreen() {
           />
         </View>
 
-        {/* Misión del día */}
+        {/*  Misión del día  */}
         {misionDelDia ? (
           <TouchableOpacity
-            style={[styles.tarjeta, styles.misionDia]}
+            style={styles.misionCard}
             onPress={() => router.push(`/mision/${misionDelDia.id}`)}
-            activeOpacity={0.85}
+            activeOpacity={0.88}
           >
-            <Text style={styles.seccionLabel}>⚔️  Misión del día</Text>
-            <Text style={styles.misionTitulo}>{misionDelDia.titulo}</Text>
-            <Text style={styles.misionDesc} numberOfLines={2}>
-              {misionDelDia.descripcion}
-            </Text>
-            <View style={styles.misionPie}>
-              <Text style={styles.misionNivel}>Nivel {misionDelDia.nivel}</Text>
-              <Text style={styles.misionXP}>
-                Hasta {Math.max(...misionDelDia.opciones.map((o) => o.xpOtorgado))} XP →
+            <View style={[styles.misionHeader, { backgroundColor: misionColor }]}>
+              <Text style={styles.misionHeaderLabel}>⚔️  MISIÓN DEL DÍA</Text>
+              <View style={styles.misionXPBadge}>
+                <Text style={styles.misionXPText}>+{misionXPMax} XP</Text>
+              </View>
+            </View>
+            <View style={styles.misionBody}>
+              <Text style={styles.misionTitulo}>{misionDelDia.titulo}</Text>
+              <Text style={styles.misionDesc} numberOfLines={2}>
+                {misionDelDia.descripcion}
               </Text>
+              <View style={styles.misionPie}>
+                <Text style={styles.misionNivel}>Nivel {misionDelDia.nivel}</Text>
+                <Text style={[styles.misionCta, { color: misionColor }]}>
+                  Empezar →
+                </Text>
+              </View>
             </View>
           </TouchableOpacity>
         ) : (
-          <View style={[styles.tarjeta, styles.misionDia]}>
-            <Text style={styles.seccionLabel}>⚔️  Misión del día</Text>
-            <Text style={styles.misionTitulo}>¡Todas las misiones completadas!</Text>
-            <Text style={styles.misionDesc}>Has completado todas las misiones disponibles. ¡Increíble progreso!</Text>
+          <View style={styles.misionCard}>
+            <View style={[styles.misionHeader, { backgroundColor: Colors.green }]}>
+              <Text style={styles.misionHeaderLabel}>✅  MISIONES</Text>
+            </View>
+            <View style={styles.misionBody}>
+              <Text style={styles.misionTitulo}>¡Todas completadas!</Text>
+              <Text style={styles.misionDesc}>
+                Has completado todas las misiones disponibles. ¡Increíble progreso!
+              </Text>
+            </View>
           </View>
         )}
 
-        {/* Diario emocional */}
+        {/*  Diario emocional  */}
         <TouchableOpacity
-          style={[styles.tarjeta, styles.diarioCard]}
+          style={styles.diarioCard}
           onPress={() => router.push('/diario')}
-          activeOpacity={0.85}
+          activeOpacity={0.88}
         >
-          <Text style={styles.seccionLabel}>📔  Diario emocional</Text>
-          <View style={styles.rachaFila}>
-            <Text style={styles.rachaTexto}>🔥 Racha actual</Text>
-            <Text style={styles.rachaNúmero}>{rachaActual} días</Text>
+          <Text style={styles.seccionLabel}>📔  DIARIO EMOCIONAL</Text>
+          <View style={styles.diarioFila}>
+            <View>
+              <Text style={styles.rachaNum}>{rachaActual}</Text>
+              <Text style={styles.rachaSub}>días de racha 🔥</Text>
+            </View>
+            <View
+              style={[
+                styles.diarioCTAPill,
+                !puedeRegistrarHoy && styles.diarioCTAPillDone,
+              ]}
+            >
+              <Text
+                style={[
+                  styles.diarioCTAText,
+                  !puedeRegistrarHoy && { color: Colors.green },
+                ]}
+              >
+                {puedeRegistrarHoy ? 'Registrar →' : ' Listo'}
+              </Text>
+            </View>
           </View>
-          {puedeRegistrarHoy ? (
-            <Text style={styles.diarioAccion}>Registrar emoción de hoy →</Text>
-          ) : (
-            <Text style={[styles.diarioAccion, { color: Colors.green }]}>
-              ✓ Ya registraste hoy
-            </Text>
-          )}
         </TouchableOpacity>
 
-        {/* Card secundaria: estadísticas */}
+        {/*    Estadísticas    */}
         <TouchableOpacity
-          style={[styles.tarjeta, styles.statsCard]}
+          style={styles.statsCard}
           onPress={() => router.push('/perfil')}
-          activeOpacity={0.85}
+          activeOpacity={0.88}
         >
-          <Text style={styles.seccionLabel}>📊  Tu progreso</Text>
+          <Text style={styles.seccionLabel}>📊  TU PROGRESO</Text>
           <View style={styles.statsFila}>
             <View style={styles.statItem}>
               <Text style={styles.statNum}>{misionesCompletadas.length}</Text>
               <Text style={styles.statLabel}>Misiones</Text>
             </View>
+            <View style={styles.statDivider} />
             <View style={styles.statItem}>
-              <Text style={styles.statNum}>{xpTotal}</Text>
+              <Text style={[styles.statNum, { color: Colors.xpGold }]}>
+                {xpTotal}
+              </Text>
               <Text style={styles.statLabel}>XP total</Text>
             </View>
+            <View style={styles.statDivider} />
             <View style={styles.statItem}>
               <Text style={styles.statNum}>{nivel}</Text>
               <Text style={styles.statLabel}>Nivel</Text>
@@ -129,6 +165,14 @@ export default function HomeScreen() {
   );
 }
 
+const cardShadow = {
+  elevation: 4,
+  shadowColor: Colors.primaryDark,
+  shadowOffset: { width: 0, height: 2 },
+  shadowOpacity: 0.1,
+  shadowRadius: 12,
+} as const;
+
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
@@ -136,8 +180,10 @@ const styles = StyleSheet.create({
   },
   scroll: {
     padding: 20,
-    paddingBottom: 40,
+    paddingBottom: 110,
   },
+
+  // Header
   encabezado: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -145,107 +191,169 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   saludo: {
-    fontSize: 14,
+    fontSize: 15,
     color: Colors.textSecondary,
+    fontWeight: '500',
   },
   nombre: {
-    fontSize: 22,
-    fontWeight: '700',
+    fontSize: 26,
+    fontWeight: '800',
     color: Colors.textPrimary,
+    letterSpacing: -0.5,
   },
-  tarjeta: {
+
+  // XP card
+  xpCard: {
     backgroundColor: Colors.surface,
-    borderRadius: 20,
-    padding: 16,
+    borderRadius: 24,
+    padding: 18,
     marginBottom: 16,
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.07,
-    shadowRadius: 6,
+    ...cardShadow,
   },
-  misionDia: {
-    borderLeftWidth: 4,
-    borderLeftColor: Colors.primary,
+
+  // Mission card
+  misionCard: {
+    backgroundColor: Colors.surface,
+    borderRadius: 24,
+    marginBottom: 16,
+    overflow: 'hidden',
+    ...cardShadow,
   },
-  seccionLabel: {
+  misionHeader: {
+    paddingHorizontal: 18,
+    paddingVertical: 12,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  misionHeaderLabel: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: 'rgba(255,255,255,0.9)',
+    letterSpacing: 1,
+  },
+  misionXPBadge: {
+    backgroundColor: 'rgba(255,255,255,0.22)',
+    borderRadius: 100,
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+  },
+  misionXPText: {
     fontSize: 12,
-    fontWeight: '600',
-    color: Colors.textTertiary,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-    marginBottom: 8,
+    fontWeight: '700',
+    color: '#fff',
+  },
+  misionBody: {
+    padding: 18,
   },
   misionTitulo: {
-    fontSize: 17,
-    fontWeight: '700',
+    fontSize: 18,
+    fontWeight: '800',
     color: Colors.textPrimary,
-    marginBottom: 4,
+    marginBottom: 6,
+    letterSpacing: -0.3,
   },
   misionDesc: {
-    fontSize: 13,
+    fontSize: 14,
     color: Colors.textSecondary,
-    lineHeight: 18,
-    marginBottom: 12,
+    lineHeight: 20,
+    marginBottom: 14,
   },
   misionPie: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+    alignItems: 'center',
   },
   misionNivel: {
     fontSize: 12,
     color: Colors.textTertiary,
+    fontWeight: '600',
   },
-  misionXP: {
-    fontSize: 13,
-    color: Colors.primary,
+  misionCta: {
+    fontSize: 14,
     fontWeight: '700',
   },
+
+  // Diary card
   diarioCard: {
-    borderLeftWidth: 4,
-    borderLeftColor: Colors.amber,
+    backgroundColor: Colors.surface,
+    borderRadius: 24,
+    padding: 18,
+    marginBottom: 16,
+    ...cardShadow,
   },
-  rachaFila: {
+  seccionLabel: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: Colors.textTertiary,
+    letterSpacing: 1,
+    marginBottom: 12,
+  },
+  diarioFila: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 8,
   },
-  rachaTexto: {
-    fontSize: 15,
+  rachaNum: {
+    fontSize: 48,
+    fontWeight: '900',
     color: Colors.textPrimary,
-    fontWeight: '600',
+    lineHeight: 52,
+    letterSpacing: -1,
   },
-  rachaNúmero: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: Colors.amber,
-  },
-  diarioAccion: {
+  rachaSub: {
     fontSize: 13,
-    color: Colors.primary,
-    fontWeight: '600',
+    color: Colors.amber,
+    fontWeight: '700',
+    marginTop: 2,
   },
+  diarioCTAPill: {
+    backgroundColor: Colors.primary,
+    borderRadius: 100,
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+  },
+  diarioCTAPillDone: {
+    backgroundColor: Colors.greenLight,
+    borderWidth: 1.5,
+    borderColor: Colors.green,
+  },
+  diarioCTAText: {
+    color: Colors.textInverse,
+    fontWeight: '700',
+    fontSize: 14,
+  },
+
+  // Stats card
   statsCard: {
-    borderLeftWidth: 4,
-    borderLeftColor: Colors.green,
+    backgroundColor: Colors.surface,
+    borderRadius: 24,
+    padding: 18,
+    ...cardShadow,
   },
   statsFila: {
     flexDirection: 'row',
     justifyContent: 'space-around',
-    marginTop: 8,
+    alignItems: 'center',
   },
   statItem: {
     alignItems: 'center',
   },
   statNum: {
-    fontSize: 24,
-    fontWeight: '700',
+    fontSize: 32,
+    fontWeight: '900',
     color: Colors.textPrimary,
+    letterSpacing: -0.5,
   },
   statLabel: {
     fontSize: 12,
-    color: Colors.textSecondary,
+    color: Colors.textTertiary,
+    fontWeight: '500',
     marginTop: 2,
+  },
+  statDivider: {
+    width: 1,
+    height: 40,
+    backgroundColor: Colors.border,
   },
 });

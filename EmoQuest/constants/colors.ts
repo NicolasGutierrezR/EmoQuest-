@@ -1,21 +1,44 @@
+// Gen Z palette — electric, vibrant, intentional
 export const Colors = {
-  primary:       '#7C6FE0',
-  primaryLight:  '#EEEDFE',
-  primaryDark:   '#534AB7',
-  green:         '#1bb87a',
-  greenLight:    '#edfaf3',
-  amber:         '#e6930a',
-  amberLight:    '#fff3d4',
-  orange:        '#e85520',
-  orangeLight:   '#FAECE7',
-  pink:          '#d1456e',
-  pinkLight:     '#fbeaf0',
-  background:    '#f8f8fc',
-  surface:       '#ffffff',
-  textPrimary:   '#1a1a2e',
-  textSecondary: '#555577',
-  textTertiary:  '#9999aa',
-  border:        '#e8e8f0',
+  // Primary — electric violet (more vibrant & energetic)
+  primary:       '#6C47FF',
+  primaryLight:  '#EDE8FF',
+  primaryDark:   '#4E2FD4',
+  primaryMuted:  '#F0ECFF',   // icon bubble backgrounds
+
+  // Accent colors — rich, saturated, punchy
+  green:         '#00C97A',
+  greenLight:    '#DFFBEE',
+  greenDark:     '#009A5C',
+
+  amber:         '#FFB01F',
+  amberLight:    '#FFF4D4',
+  amberDark:     '#CC8C00',
+
+  orange:        '#FF5733',
+  orangeLight:   '#FFECE7',
+  orangeDark:    '#CC4529',
+
+  pink:          '#FF4081',
+  pinkLight:     '#FFE4EE',
+  pinkDark:      '#CC3368',
+
+  // Surfaces — subtle lavender tint = premium branded feel
+  background:    '#F6F3FF',
+  surface:       '#FFFFFF',
+
+  // Text — near-black with violet undertone connects to purple brand
+  textPrimary:   '#0E0B22',
+  textSecondary: '#48456A',
+  textTertiary:  '#9490B8',
+  textInverse:   '#FFFFFF',
+
+  // UI
+  border:        '#E4DFFA',
+  borderStrong:  '#C0B8F0',
+
+  // Special
+  xpGold:        '#FFCA28',
 } as const;
 
 // Colores por competencia SEL (modelo pentagonal de Bisquerra)

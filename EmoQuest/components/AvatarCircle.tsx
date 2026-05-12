@@ -15,19 +15,15 @@ export const AvatarCircle: React.FC<AvatarCircleProps> = ({ nivel, emoji }) => {
   useEffect(() => {
     Animated.loop(
       Animated.sequence([
-        Animated.timing(pulso, { toValue: 1.06, duration: 900, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
-        Animated.timing(pulso, { toValue: 1.0, duration: 900, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
+        Animated.timing(pulso, { toValue: 1.05, duration: 1000, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
+        Animated.timing(pulso, { toValue: 1.0, duration: 1000, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
       ])
     ).start();
   }, []);
 
-  const estiloAnimado = { transform: [{ scale: pulso }] };
-
   return (
-    <Animated.View
-      style={[styles.contenedor, { borderColor: colorBorde }, estiloAnimado]}
-    >
-      <View style={styles.circuloInterior}>
+    <Animated.View style={[styles.anillo, { borderColor: colorBorde }, { transform: [{ scale: pulso }] }]}>
+      <View style={[styles.interior, { backgroundColor: Colors.primaryMuted }]}>
         <Text style={styles.emoji}>{emoji}</Text>
       </View>
       <View style={[styles.nivelBadge, { backgroundColor: colorBorde }]}>
@@ -38,41 +34,39 @@ export const AvatarCircle: React.FC<AvatarCircleProps> = ({ nivel, emoji }) => {
 };
 
 const styles = StyleSheet.create({
-  contenedor: {
-    width: 96,
-    height: 96,
-    borderRadius: 48,
-    borderWidth: 3,
+  anillo: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    borderWidth: 3.5,
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: Colors.surface,
+    shadowColor: Colors.primaryDark,
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.2,
+    shadowRadius: 10,
+    elevation: 6,
   },
-  circuloInterior: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    backgroundColor: Colors.primaryLight,
+  interior: {
+    width: 84,
+    height: 84,
+    borderRadius: 42,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  emoji: {
-    fontSize: 40,
-  },
+  emoji: { fontSize: 42 },
   nivelBadge: {
     position: 'absolute',
     bottom: -2,
     right: -2,
-    width: 24,
-    height: 24,
-    borderRadius: 12,
+    width: 26,
+    height: 26,
+    borderRadius: 13,
     justifyContent: 'center',
     alignItems: 'center',
-    borderWidth: 2,
+    borderWidth: 2.5,
     borderColor: Colors.surface,
   },
-  nivelTexto: {
-    color: Colors.surface,
-    fontSize: 11,
-    fontWeight: '700',
-  },
+  nivelTexto: { color: Colors.surface, fontSize: 11, fontWeight: '800' },
 });

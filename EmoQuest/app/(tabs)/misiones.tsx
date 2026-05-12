@@ -3,7 +3,6 @@ import {
   View,
   Text,
   SectionList,
-  TouchableOpacity,
   StyleSheet,
   RefreshControl,
 } from 'react-native';
@@ -21,7 +20,7 @@ interface SeccionMisiones {
   data: Mision[];
 }
 
-// SDT: la estructura por niveles permite al usuario elegir su nivel de desafío
+// SDT: la estructura por niveles permite al usuario elegir su nivel de desafio
 export default function MisionesScreen() {
   const router = useRouter();
   const nivel = useGameStore((s) => s.nivel);
@@ -65,9 +64,11 @@ export default function MisionesScreen() {
           const bloqueada = section.nivel > nivel;
           return (
             <View style={styles.seccionEncabezado}>
-              <Text style={[styles.seccionTitulo, bloqueada && styles.seccionBloqueada]}>
-                {section.title} {bloqueada ? '🔒' : ''}
-              </Text>
+              <View style={[styles.seccionPill, bloqueada && styles.seccionPillBloqueada]}>
+                <Text style={[styles.seccionTitulo, bloqueada && styles.seccionTituloBloqueado]}>
+                  {section.title} {bloqueada ? '🔒' : ''}
+                </Text>
+              </View>
               {bloqueada && (
                 <Text style={styles.bloqueadoTexto}>
                   Completa el nivel {section.nivel - 1} para desbloquear
@@ -106,83 +107,56 @@ export default function MisionesScreen() {
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: Colors.background,
-  },
+  safeArea: { flex: 1, backgroundColor: Colors.background },
   encabezado: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 20,
-    paddingTop: 12,
-    paddingBottom: 8,
+    paddingTop: 14,
+    paddingBottom: 10,
   },
-  titulo: {
-    fontSize: 24,
-    fontWeight: '700',
-    color: Colors.textPrimary,
-  },
+  titulo: { fontSize: 28, fontWeight: '800', color: Colors.textPrimary, letterSpacing: -0.5 },
   nivelBadge: {
     backgroundColor: Colors.primary,
-    borderRadius: 14,
-    paddingHorizontal: 14,
-    paddingVertical: 4,
+    borderRadius: 100,
+    paddingHorizontal: 16,
+    paddingVertical: 6,
   },
-  nivelTexto: {
-    color: Colors.surface,
-    fontWeight: '700',
-    fontSize: 13,
-  },
-  lista: {
-    paddingBottom: 40,
-  },
+  nivelTexto: { color: Colors.surface, fontWeight: '700', fontSize: 13 },
+  lista: { paddingBottom: 110 },
   seccionEncabezado: {
     paddingHorizontal: 20,
-    paddingTop: 16,
-    paddingBottom: 6,
+    paddingTop: 20,
+    paddingBottom: 8,
   },
-  seccionTitulo: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: Colors.textPrimary,
+  seccionPill: {
+    alignSelf: 'flex-start',
+    backgroundColor: Colors.primaryMuted,
+    borderRadius: 100,
+    paddingHorizontal: 14,
+    paddingVertical: 5,
+    marginBottom: 4,
   },
-  seccionBloqueada: {
-    color: Colors.textTertiary,
-  },
-  bloqueadoTexto: {
-    fontSize: 12,
-    color: Colors.textTertiary,
-    marginTop: 2,
-  },
+  seccionPillBloqueada: { backgroundColor: Colors.border },
+  seccionTitulo: { fontSize: 14, fontWeight: '700', color: Colors.primary },
+  seccionTituloBloqueado: { color: Colors.textTertiary },
+  bloqueadoTexto: { fontSize: 12, color: Colors.textTertiary, marginTop: 2, marginLeft: 4 },
   misionBloqueada: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: Colors.surface,
-    borderRadius: 16,
+    borderRadius: 20,
     padding: 16,
     marginVertical: 6,
     marginHorizontal: 16,
-    opacity: 0.5,
-    borderWidth: 1,
+    opacity: 0.45,
+    borderWidth: 1.5,
     borderColor: Colors.border,
     borderStyle: 'dashed',
   },
-  candado: {
-    fontSize: 24,
-    marginRight: 12,
-  },
-  misionBloqueadaTexto: {
-    flex: 1,
-  },
-  misionBloqueadaTitulo: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: Colors.textTertiary,
-  },
-  misionBloqueadaDesc: {
-    fontSize: 12,
-    color: Colors.textTertiary,
-    marginTop: 2,
-  },
+  candado: { fontSize: 22, marginRight: 12 },
+  misionBloqueadaTexto: { flex: 1 },
+  misionBloqueadaTitulo: { fontSize: 15, fontWeight: '600', color: Colors.textTertiary },
+  misionBloqueadaDesc: { fontSize: 12, color: Colors.textTertiary, marginTop: 2 },
 });

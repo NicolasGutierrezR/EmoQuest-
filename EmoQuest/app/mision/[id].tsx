@@ -125,7 +125,7 @@ export default function MisionActivaScreen() {
 
         {yaCompletada && (
           <Text style={styles.completadaTexto}>
-            ✓ Ya completaste esta misión anteriormente.
+            ℹ️ Ya completaste esta misión anteriormente.
           </Text>
         )}
       </ScrollView>

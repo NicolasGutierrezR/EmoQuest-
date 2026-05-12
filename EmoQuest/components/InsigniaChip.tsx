@@ -28,7 +28,7 @@ export const InsigniaChip: React.FC<InsigniaChipProps> = ({ insignia, obtenida }
   return (
     <View style={[styles.chip, styles.chipBloqueada]}>
       <Text style={styles.emoji}>{insignia.emoji}</Text>
-      <Text style={styles.nombreBloqueado}>???</Text>
+      <Text style={styles.nombreBloqueado}>🔒</Text>
     </View>
   );
 };

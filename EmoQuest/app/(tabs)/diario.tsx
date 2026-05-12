@@ -16,7 +16,7 @@ import { Colors } from '../../constants/colors';
 import type { RegistroDiario } from '../../types';
 
 const ETIQUETAS_DISPONIBLES = [
-  'estrés', 'alegría', 'frustración', 'ansiedad', 'calma', 'motivación',
+  'estres', 'alegria', 'frustracion', 'ansiedad', 'calma', 'motivacion',
 ];
 
 // El diario emocional fortalece la conciencia emocional (Bisquerra, Nivel 1 SEL)
@@ -40,9 +40,7 @@ export default function DiarioScreen() {
 
   const toggleEtiqueta = (etiqueta: string) => {
     setEtiquetasSeleccionadas((prev) =>
-      prev.includes(etiqueta)
-        ? prev.filter((e) => e !== etiqueta)
-        : [...prev, etiqueta]
+      prev.includes(etiqueta) ? prev.filter((e) => e !== etiqueta) : [...prev, etiqueta]
     );
   };
 
@@ -57,7 +55,6 @@ export default function DiarioScreen() {
     setEtiquetasSeleccionadas([]);
   };
 
-  // Últimos 7 días del historial
   const ultimos7Dias: RegistroDiario[] = [...registrosDiarios]
     .sort((a, b) => b.fecha.localeCompare(a.fecha))
     .slice(0, 7);
@@ -65,43 +62,40 @@ export default function DiarioScreen() {
   return (
     <SafeAreaView style={styles.safeArea}>
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        {/* Encabezado */}
+
+        {/* Header */}
         <View style={styles.encabezado}>
-          <Text style={styles.titulo}>Diario emocional</Text>
+          <Text style={styles.titulo}>Diario</Text>
           <View style={styles.rachaBadge}>
             <Text style={styles.rachaTexto}>🔥 {rachaActual} días</Text>
           </View>
         </View>
-
         <Text style={styles.fecha}>{fechaFormateada}</Text>
 
-        {/* Formulario de registro */}
+        {/* Estado: ya registrado */}
         {!puedeRegistrarHoy && !guardado ? (
-          <View style={styles.yaRegistradoCard}>
-            <Text style={styles.yaRegistradoEmoji}>✅</Text>
-            <Text style={styles.yaRegistradoTexto}>Ya registraste tus emociones hoy. ¡Vuelve mañana!</Text>
+          <View style={[styles.estadoCard, styles.estadoCardDone]}>
+            <Text style={styles.estadoEmoji}>✅</Text>
+            <Text style={[styles.estadoTexto, { color: Colors.green }]}>
+              Ya registraste tus emociones hoy. ¡Vuelve mañana!
+            </Text>
           </View>
         ) : guardado ? (
-          <View style={[styles.yaRegistradoCard, { borderColor: Colors.green }]}>
-            <Text style={styles.yaRegistradoEmoji}>🎉</Text>
-            <Text style={[styles.yaRegistradoTexto, { color: Colors.green }]}>
+          <View style={[styles.estadoCard, styles.estadoCardSaved]}>
+            <Text style={styles.estadoEmoji}>🌟</Text>
+            <Text style={[styles.estadoTexto, { color: Colors.primary }]}>
               ¡Registro guardado! +20 XP
             </Text>
           </View>
         ) : (
           <View style={styles.formulario}>
             <Text style={styles.pregunta}>¿Cómo te sientes hoy?</Text>
-            <EmojiSelector
-              onSelect={setEmojiSeleccionado}
-              seleccionado={emojiSeleccionado}
-            />
+            <EmojiSelector onSelect={setEmojiSeleccionado} seleccionado={emojiSeleccionado} />
 
-            <Text style={[styles.pregunta, { marginTop: 16 }]}>
-              ¿Qué está pasando? (opcional)
-            </Text>
+            <Text style={[styles.pregunta, { marginTop: 20 }]}>¿Qué está pasando? (opcional)</Text>
             <TextInput
               style={styles.textInput}
-              placeholder="Escribe una nota libre sobre tu día emocional..."
+              placeholder="Escribe una nota libre sobre tu dia emocional..."
               placeholderTextColor={Colors.textTertiary}
               multiline
               numberOfLines={4}
@@ -110,23 +104,15 @@ export default function DiarioScreen() {
               textAlignVertical="top"
             />
 
-            <Text style={[styles.pregunta, { marginTop: 16 }]}>Etiquetas</Text>
+            <Text style={[styles.pregunta, { marginTop: 20 }]}>Etiquetas</Text>
             <View style={styles.etiquetasContenedor}>
               {ETIQUETAS_DISPONIBLES.map((etiqueta) => (
                 <TouchableOpacity
                   key={etiqueta}
-                  style={[
-                    styles.etiqueta,
-                    etiquetasSeleccionadas.includes(etiqueta) && styles.etiquetaActiva,
-                  ]}
+                  style={[styles.etiqueta, etiquetasSeleccionadas.includes(etiqueta) && styles.etiquetaActiva]}
                   onPress={() => toggleEtiqueta(etiqueta)}
                 >
-                  <Text
-                    style={[
-                      styles.etiquetaTexto,
-                      etiquetasSeleccionadas.includes(etiqueta) && styles.etiquetaTextoActivo,
-                    ]}
-                  >
+                  <Text style={[styles.etiquetaTexto, etiquetasSeleccionadas.includes(etiqueta) && styles.etiquetaTextoActivo]}>
                     {etiqueta}
                   </Text>
                 </TouchableOpacity>
@@ -134,7 +120,7 @@ export default function DiarioScreen() {
             </View>
 
             <TouchableOpacity style={styles.botonGuardar} onPress={handleGuardar}>
-              <Text style={styles.botonTexto}>Guardar registro (+20 XP)</Text>
+              <Text style={styles.botonTexto}>Guardar +20 XP</Text>
             </TouchableOpacity>
           </View>
         )}
@@ -155,17 +141,15 @@ export default function DiarioScreen() {
                     })}
                   </Text>
                   {registro.nota ? (
-                    <Text style={styles.historialNota} numberOfLines={1}>
-                      {registro.nota}
-                    </Text>
+                    <Text style={styles.historialNota} numberOfLines={1}>{registro.nota}</Text>
                   ) : null}
                   {registro.etiquetas.length > 0 && (
-                    <Text style={styles.historialEtiquetas}>
-                      {registro.etiquetas.join(' · ')}
-                    </Text>
+                    <Text style={styles.historialEtiquetas}>{registro.etiquetas.join(' · ')}</Text>
                   )}
                 </View>
-                <Text style={styles.historialXP}>+{registro.xpOtorgado} XP</Text>
+                <View style={styles.historialXPBadge}>
+                  <Text style={styles.historialXP}>+{registro.xpOtorgado}</Text>
+                </View>
               </View>
             ))}
           </View>
@@ -175,132 +159,85 @@ export default function DiarioScreen() {
   );
 }
 
+const cardShadow = {
+  elevation: 4,
+  shadowColor: Colors.primaryDark,
+  shadowOffset: { width: 0, height: 2 },
+  shadowOpacity: 0.08,
+  shadowRadius: 12,
+} as const;
+
 const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: Colors.background,
-  },
-  scroll: {
-    padding: 20,
-    paddingBottom: 40,
-  },
-  encabezado: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 4,
-  },
-  titulo: {
-    fontSize: 24,
-    fontWeight: '700',
-    color: Colors.textPrimary,
-  },
+  safeArea: { flex: 1, backgroundColor: Colors.background },
+  scroll: { padding: 20, paddingBottom: 110 },
+
+  encabezado: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 },
+  titulo: { fontSize: 28, fontWeight: '800', color: Colors.textPrimary, letterSpacing: -0.5 },
   rachaBadge: {
     backgroundColor: Colors.amberLight,
-    borderRadius: 14,
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-  },
-  rachaTexto: {
-    color: Colors.amber,
-    fontWeight: '700',
-    fontSize: 13,
-  },
-  fecha: {
-    fontSize: 13,
-    color: Colors.textSecondary,
-    marginBottom: 20,
-    textTransform: 'capitalize',
-  },
-  yaRegistradoCard: {
-    backgroundColor: Colors.surface,
-    borderRadius: 16,
-    padding: 20,
-    alignItems: 'center',
-    borderWidth: 2,
-    borderColor: Colors.primary,
-    marginBottom: 20,
-  },
-  yaRegistradoEmoji: {
-    fontSize: 36,
-    marginBottom: 8,
-  },
-  yaRegistradoTexto: {
-    fontSize: 15,
-    color: Colors.primary,
-    fontWeight: '600',
-    textAlign: 'center',
-  },
-  formulario: {
-    backgroundColor: Colors.surface,
-    borderRadius: 20,
-    padding: 16,
-    marginBottom: 20,
-  },
-  pregunta: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: Colors.textPrimary,
-    marginBottom: 8,
-  },
-  textInput: {
-    backgroundColor: Colors.background,
-    borderRadius: 12,
-    padding: 12,
-    fontSize: 14,
-    color: Colors.textPrimary,
-    minHeight: 90,
-    borderWidth: 1,
-    borderColor: Colors.border,
-  },
-  etiquetasContenedor: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-  },
-  etiqueta: {
+    borderRadius: 100,
     paddingHorizontal: 14,
     paddingVertical: 6,
-    borderRadius: 20,
+    borderWidth: 1.5,
+    borderColor: Colors.amber,
+  },
+  rachaTexto: { color: Colors.amberDark, fontWeight: '700', fontSize: 13 },
+  fecha: { fontSize: 13, color: Colors.textSecondary, marginBottom: 20, textTransform: 'capitalize' },
+
+  estadoCard: {
+    borderRadius: 24,
+    padding: 24,
+    alignItems: 'center',
+    marginBottom: 20,
+    borderWidth: 2,
+    ...cardShadow,
+  },
+  estadoCardDone: { backgroundColor: Colors.greenLight, borderColor: Colors.green },
+  estadoCardSaved: { backgroundColor: Colors.primaryMuted, borderColor: Colors.primary },
+  estadoEmoji: { fontSize: 40, marginBottom: 10 },
+  estadoTexto: { fontSize: 15, fontWeight: '700', textAlign: 'center' },
+
+  formulario: {
+    backgroundColor: Colors.surface,
+    borderRadius: 24,
+    padding: 20,
+    marginBottom: 20,
+    ...cardShadow,
+  },
+  pregunta: { fontSize: 15, fontWeight: '700', color: Colors.textPrimary, marginBottom: 12 },
+  textInput: {
+    backgroundColor: Colors.background,
+    borderRadius: 16,
+    padding: 14,
+    fontSize: 14,
+    color: Colors.textPrimary,
+    minHeight: 96,
+    borderWidth: 1.5,
+    borderColor: Colors.border,
+  },
+  etiquetasContenedor: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  etiqueta: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 100,
     borderWidth: 1.5,
     borderColor: Colors.border,
     backgroundColor: Colors.background,
   },
-  etiquetaActiva: {
-    borderColor: Colors.primary,
-    backgroundColor: Colors.primaryLight,
-  },
-  etiquetaTexto: {
-    fontSize: 13,
-    color: Colors.textSecondary,
-  },
-  etiquetaTextoActivo: {
-    color: Colors.primary,
-    fontWeight: '600',
-  },
+  etiquetaActiva: { borderColor: Colors.primary, backgroundColor: Colors.primaryMuted },
+  etiquetaTexto: { fontSize: 13, color: Colors.textSecondary, fontWeight: '500' },
+  etiquetaTextoActivo: { color: Colors.primary, fontWeight: '700' },
   botonGuardar: {
     marginTop: 20,
     backgroundColor: Colors.primary,
-    borderRadius: 16,
-    paddingVertical: 14,
+    borderRadius: 100,
+    paddingVertical: 16,
     alignItems: 'center',
   },
-  botonTexto: {
-    color: Colors.surface,
-    fontWeight: '700',
-    fontSize: 16,
-  },
-  historialSeccion: {
-    backgroundColor: Colors.surface,
-    borderRadius: 20,
-    padding: 16,
-  },
-  historialTitulo: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: Colors.textPrimary,
-    marginBottom: 12,
-  },
+  botonTexto: { color: Colors.textInverse, fontWeight: '800', fontSize: 16 },
+
+  historialSeccion: { backgroundColor: Colors.surface, borderRadius: 24, padding: 20, ...cardShadow },
+  historialTitulo: { fontSize: 16, fontWeight: '700', color: Colors.textPrimary, marginBottom: 14 },
   historialItem: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -308,32 +245,18 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: Colors.border,
   },
-  historialEmoji: {
-    fontSize: 26,
-    marginRight: 12,
+  historialEmoji: { fontSize: 28, marginRight: 14 },
+  historialInfo: { flex: 1 },
+  historialFecha: { fontSize: 13, fontWeight: '700', color: Colors.textPrimary, textTransform: 'capitalize' },
+  historialNota: { fontSize: 12, color: Colors.textSecondary, marginTop: 2 },
+  historialEtiquetas: { fontSize: 11, color: Colors.textTertiary, marginTop: 2 },
+  historialXPBadge: {
+    backgroundColor: Colors.greenLight,
+    borderRadius: 100,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderWidth: 1,
+    borderColor: Colors.green,
   },
-  historialInfo: {
-    flex: 1,
-  },
-  historialFecha: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: Colors.textPrimary,
-    textTransform: 'capitalize',
-  },
-  historialNota: {
-    fontSize: 12,
-    color: Colors.textSecondary,
-    marginTop: 2,
-  },
-  historialEtiquetas: {
-    fontSize: 11,
-    color: Colors.textTertiary,
-    marginTop: 2,
-  },
-  historialXP: {
-    fontSize: 12,
-    color: Colors.green,
-    fontWeight: '700',
-  },
+  historialXP: { fontSize: 12, color: Colors.greenDark, fontWeight: '700' },
 });
