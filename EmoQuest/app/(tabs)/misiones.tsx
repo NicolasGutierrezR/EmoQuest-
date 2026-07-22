@@ -14,6 +14,7 @@ import { useGameStore } from '../../store/useGameStore';
 import { MisionCard } from '../../components/MisionCard';
 import { misiones } from '../../data/misiones';
 import { Colors, ColorPorCompetencia } from '../../constants/colors';
+import { COMPETENCIA_EMOJIS, COMPETENCIAS_LIST } from '../../constants/game';
 import type { Mision, CompetenciaSEL } from '../../types';
 
 interface SeccionMisiones {
@@ -43,22 +44,9 @@ export default function MisionesScreen() {
     setTimeout(() => setRefrescando(false), 600);
   };
 
-  const competencias: (CompetenciaSEL | null)[] = [
-    null,
-    'conciencia_emocional',
-    'regulacion_emocional',
-    'autonomia_emocional',
-    'competencia_social',
-    'bienestar',
-  ];
+  const totalMisionesFiltradasDisponibles = secciones.reduce((sum, s) => sum + s.data.length, 0);
 
-  const competenciaLabels: Record<string, string> = {
-    conciencia_emocional: '🔍',
-    regulacion_emocional: '🌊',
-    autonomia_emocional: '⚓',
-    competencia_social: '🌉',
-    bienestar: '🏛️',
-  };
+  const competenciasDisponibles = [null, ...COMPETENCIAS_LIST] as const;
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -75,7 +63,7 @@ export default function MisionesScreen() {
         contentContainerStyle={styles.filtrosContenedor}
         style={styles.filtrosScroll}
       >
-        {competencias.map((comp) => (
+        {competenciasDisponibles.map((comp) => (
           <TouchableOpacity
             key={comp || 'todos'}
             onPress={() => setFiltroCompetencia(comp)}
@@ -85,25 +73,36 @@ export default function MisionesScreen() {
             ]}
           >
             <Text style={[styles.filtroPillTexto, filtroCompetencia === comp && styles.filtroPillTextoActivo]}>
-              {comp === null ? 'Todas' : competenciaLabels[comp]}
+              {comp === null ? 'Todas' : COMPETENCIA_EMOJIS[comp]}
             </Text>
           </TouchableOpacity>
         ))}
       </ScrollView>
 
-      <SectionList
-        sections={secciones}
-        keyExtractor={(item) => item.id}
-        contentContainerStyle={styles.lista}
-        showsVerticalScrollIndicator={false}
-        refreshControl={
-          <RefreshControl
-            refreshing={refrescando}
-            onRefresh={handleRefresh}
-            tintColor={Colors.primary}
-            colors={[Colors.primary]}
-          />
-        }
+      {totalMisionesFiltradasDisponibles === 0 && (
+        <View style={styles.mensajeVacio}>
+          <Text style={styles.mensajeVacioEmoji}>🔍</Text>
+          <Text style={styles.mensajeVacioTitulo}>Sin resultados</Text>
+          <Text style={styles.mensajeVacioTexto}>
+            No hay misiones disponibles con este filtro. Intenta con otra competencia.
+          </Text>
+        </View>
+      )}
+
+      {totalMisionesFiltradasDisponibles > 0 && (
+        <SectionList
+          sections={secciones}
+          keyExtractor={(item) => item.id}
+          contentContainerStyle={styles.lista}
+          showsVerticalScrollIndicator={false}
+          refreshControl={
+            <RefreshControl
+              refreshing={refrescando}
+              onRefresh={handleRefresh}
+              tintColor={Colors.primary}
+              colors={[Colors.primary]}
+            />
+          }
         renderSectionHeader={({ section }) => {
           const bloqueada = section.nivel > nivel;
           return (
@@ -145,7 +144,8 @@ export default function MisionesScreen() {
             />
           );
         }}
-      />
+        />
+      )}
     </SafeAreaView>
   );
 }
@@ -219,4 +219,14 @@ const styles = StyleSheet.create({
   },
   filtroPillTexto: { fontSize: 13, fontWeight: '600', color: Colors.primary },
   filtroPillTextoActivo: { color: Colors.surface },
+  mensajeVacio: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 32,
+    minHeight: 400,
+  },
+  mensajeVacioEmoji: { fontSize: 64, marginBottom: 16 },
+  mensajeVacioTitulo: { fontSize: 20, fontWeight: '700', color: Colors.textPrimary, marginBottom: 8 },
+  mensajeVacioTexto: { fontSize: 14, color: Colors.textSecondary, textAlign: 'center', lineHeight: 20 },
 });

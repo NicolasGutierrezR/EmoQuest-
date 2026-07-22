@@ -25,3 +25,21 @@ export const EMOTION_EMOJIS: Record<string, string> = {
   calma: '😌',
   motivacion: '🔥',
 };
+
+export type CompetenciaEmoji = 'conciencia_emocional' | 'regulacion_emocional' | 'autonomia_emocional' | 'competencia_social' | 'bienestar';
+
+export const COMPETENCIA_EMOJIS: Record<CompetenciaEmoji, string> = {
+  conciencia_emocional: '🔍',
+  regulacion_emocional: '🌊',
+  autonomia_emocional: '⚓',
+  competencia_social: '🌉',
+  bienestar: '🏛️',
+};
+
+export const COMPETENCIAS_LIST: CompetenciaEmoji[] = [
+  'conciencia_emocional',
+  'regulacion_emocional',
+  'autonomia_emocional',
+  'competencia_social',
+  'bienestar',
+];
