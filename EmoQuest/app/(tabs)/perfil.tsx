@@ -12,6 +12,8 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useGameStore } from '../../store/useGameStore';
 import { useXP } from '../../hooks/useXP';
+import { useInsigniaProgress } from '../../hooks/useInsigniaProgress';
+import { useCompetenciaStats } from '../../hooks/useCompetenciaStats';
 import { AvatarCircle } from '../../components/AvatarCircle';
 import { XPBar } from '../../components/XPBar';
 import { InsigniaChip } from '../../components/InsigniaChip';
@@ -29,6 +31,8 @@ export default function PerfilScreen() {
   const setNombreUsuario = useGameStore((s) => s.setNombreUsuario);
 
   const { xpEnNivelActual, xpRangoNivel } = useXP();
+  const insigniasProgress = useInsigniaProgress();
+  const competenciaStats = useCompetenciaStats();
   const [modalVisible, setModalVisible] = useState(false);
   const [nuevoNombre, setNuevoNombre] = useState(nombreUsuario);
 
@@ -82,19 +86,48 @@ export default function PerfilScreen() {
           <XPBar xpActual={xpEnNivelActual} xpMaximo={xpRangoNivel} nivel={nivel} />
         </View>
 
+        {/* Competencias */}
+        <View style={styles.competenciasCard}>
+          <Text style={styles.seccionTitulo}>Competencias SEL</Text>
+          {competenciaStats.map((stat) => (
+            <View key={stat.competencia} style={styles.competenciaItem}>
+              <View style={styles.competenciaHeader}>
+                <Text style={styles.competenciaLabel}>{stat.competencia.replace(/_/g, ' ')}</Text>
+                <Text style={styles.competenciaPorcentaje}>{stat.porcentaje}%</Text>
+              </View>
+              <View style={styles.competenciaBarFondo}>
+                <View
+                  style={[
+                    styles.competenciaBarProgreso,
+                    { width: `${stat.porcentaje}%` },
+                  ]}
+                />
+              </View>
+              <Text style={styles.competenciaSubtexto}>
+                {stat.completadas} de {stat.total} misiones
+              </Text>
+            </View>
+          ))}
+        </View>
+
         {/* Badges */}
         <View style={styles.insigniasCard}>
           <Text style={styles.seccionTitulo}>
             Insignias · {insigniasObtenidas.length}/{insignias.length}
           </Text>
           <View style={styles.insigniasGrid}>
-            {insignias.map((insignia) => (
-              <InsigniaChip
-                key={insignia.id}
-                insignia={insignia}
-                obtenida={insigniasObtenidas.includes(insignia.id)}
-              />
-            ))}
+            {insignias.map((insignia) => {
+              const prog = insigniasProgress.find((p) => p.insigniaId === insignia.id);
+              return (
+                <InsigniaChip
+                  key={insignia.id}
+                  insignia={insignia}
+                  obtenida={insigniasObtenidas.includes(insignia.id)}
+                  progreso={prog?.progreso}
+                  requerido={prog?.requerido}
+                />
+              );
+            })}
           </View>
         </View>
       </ScrollView>
@@ -176,6 +209,32 @@ const styles = StyleSheet.create({
     ...cardShadow,
   },
   seccionTitulo: { fontSize: 16, fontWeight: '700', color: Colors.textPrimary, marginBottom: 14 },
+
+  competenciasCard: {
+    backgroundColor: Colors.surface,
+    borderRadius: 24,
+    padding: 20,
+    marginBottom: 16,
+    ...cardShadow,
+  },
+  competenciaItem: { marginBottom: 14 },
+  competenciaHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 6,
+  },
+  competenciaLabel: { fontSize: 13, fontWeight: '600', color: Colors.textSecondary, textTransform: 'capitalize' },
+  competenciaPorcentaje: { fontSize: 14, fontWeight: '700', color: Colors.primary },
+  competenciaBarFondo: {
+    height: 6,
+    backgroundColor: Colors.background,
+    borderRadius: 3,
+    overflow: 'hidden',
+    marginBottom: 4,
+  },
+  competenciaBarProgreso: { height: '100%', backgroundColor: Colors.primary },
+  competenciaSubtexto: { fontSize: 11, color: Colors.textTertiary },
 
   insigniasCard: {
     backgroundColor: Colors.surface,

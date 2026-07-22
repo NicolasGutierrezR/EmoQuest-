@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   View,
   Text,
@@ -25,9 +25,13 @@ export default function HomeScreen() {
   const { xpTotal, xpEnNivelActual, xpRangoNivel } = useXP();
   const { rachaActual, puedeRegistrarHoy } = useStreak();
 
-  const misionDelDia = misiones.find(
-    (m) => m.nivel === nivel && !misionesCompletadas.includes(m.id)
-  ) ?? misiones.find((m) => !misionesCompletadas.includes(m.id));
+  const misionDelDia = useMemo(
+    () =>
+      misiones.find(
+        (m) => m.nivel === nivel && !misionesCompletadas.includes(m.id)
+      ) ?? misiones.find((m) => !misionesCompletadas.includes(m.id)),
+    [nivel, misionesCompletadas]
+  );
 
   const hora = new Date().getHours();
   const saludo =

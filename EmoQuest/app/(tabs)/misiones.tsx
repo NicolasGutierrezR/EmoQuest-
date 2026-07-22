@@ -5,14 +5,16 @@ import {
   SectionList,
   StyleSheet,
   RefreshControl,
+  ScrollView,
+  TouchableOpacity,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useGameStore } from '../../store/useGameStore';
 import { MisionCard } from '../../components/MisionCard';
 import { misiones } from '../../data/misiones';
-import { Colors } from '../../constants/colors';
-import type { Mision } from '../../types';
+import { Colors, ColorPorCompetencia } from '../../constants/colors';
+import type { Mision, CompetenciaSEL } from '../../types';
 
 interface SeccionMisiones {
   title: string;
@@ -26,16 +28,36 @@ export default function MisionesScreen() {
   const nivel = useGameStore((s) => s.nivel);
   const misionesCompletadas = useGameStore((s) => s.misionesCompletadas);
   const [refrescando, setRefrescando] = React.useState(false);
+  const [filtroCompetencia, setFiltroCompetencia] = React.useState<string | null>(null);
 
   const secciones: SeccionMisiones[] = [1, 2, 3, 4, 5].map((n) => ({
     title: `Nivel ${n}`,
     nivel: n,
-    data: misiones.filter((m) => m.nivel === n),
+    data: misiones.filter((m) =>
+      m.nivel === n && (!filtroCompetencia || m.competencia === filtroCompetencia)
+    ),
   }));
 
   const handleRefresh = () => {
     setRefrescando(true);
     setTimeout(() => setRefrescando(false), 600);
+  };
+
+  const competencias: (CompetenciaSEL | null)[] = [
+    null,
+    'conciencia_emocional',
+    'regulacion_emocional',
+    'autonomia_emocional',
+    'competencia_social',
+    'bienestar',
+  ];
+
+  const competenciaLabels: Record<string, string> = {
+    conciencia_emocional: '🔍',
+    regulacion_emocional: '🌊',
+    autonomia_emocional: '⚓',
+    competencia_social: '🌉',
+    bienestar: '🏛️',
   };
 
   return (
@@ -46,6 +68,28 @@ export default function MisionesScreen() {
           <Text style={styles.nivelTexto}>Nv. {nivel}</Text>
         </View>
       </View>
+
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.filtrosContenedor}
+        style={styles.filtrosScroll}
+      >
+        {competencias.map((comp) => (
+          <TouchableOpacity
+            key={comp || 'todos'}
+            onPress={() => setFiltroCompetencia(comp)}
+            style={[
+              styles.filtroPill,
+              filtroCompetencia === comp && styles.filtroPillActivo,
+            ]}
+          >
+            <Text style={[styles.filtroPillTexto, filtroCompetencia === comp && styles.filtroPillTextoActivo]}>
+              {comp === null ? 'Todas' : competenciaLabels[comp]}
+            </Text>
+          </TouchableOpacity>
+        ))}
+      </ScrollView>
 
       <SectionList
         sections={secciones}
@@ -159,4 +203,20 @@ const styles = StyleSheet.create({
   misionBloqueadaTexto: { flex: 1 },
   misionBloqueadaTitulo: { fontSize: 15, fontWeight: '600', color: Colors.textTertiary },
   misionBloqueadaDesc: { fontSize: 12, color: Colors.textTertiary, marginTop: 2 },
+  filtrosScroll: { maxHeight: 50 },
+  filtrosContenedor: { paddingHorizontal: 16, gap: 8, paddingVertical: 12 },
+  filtroPill: {
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    borderRadius: 100,
+    backgroundColor: Colors.primaryMuted,
+    borderWidth: 1.5,
+    borderColor: Colors.primary,
+  },
+  filtroPillActivo: {
+    backgroundColor: Colors.primary,
+    borderColor: Colors.primary,
+  },
+  filtroPillTexto: { fontSize: 13, fontWeight: '600', color: Colors.primary },
+  filtroPillTextoActivo: { color: Colors.surface },
 });

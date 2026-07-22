@@ -1,0 +1,27 @@
+export const NIVEL_MAXIMO = 5 as const;
+export const XP_POR_NIVEL = 200 as const;
+export const XP_DIARIO = 20 as const;
+
+export type Nivel = 1 | 2 | 3 | 4 | 5;
+
+export const NIVELES: Nivel[] = [1, 2, 3, 4, 5];
+
+export type EmotionTag = 'estres' | 'alegria' | 'frustracion' | 'ansiedad' | 'calma' | 'motivacion';
+
+export const EMOTION_TAGS: EmotionTag[] = [
+  'estres',
+  'alegria',
+  'frustracion',
+  'ansiedad',
+  'calma',
+  'motivacion',
+];
+
+export const EMOTION_EMOJIS: Record<string, string> = {
+  estres: '😰',
+  alegria: '😊',
+  frustracion: '😤',
+  ansiedad: '😟',
+  calma: '😌',
+  motivacion: '🔥',
+};

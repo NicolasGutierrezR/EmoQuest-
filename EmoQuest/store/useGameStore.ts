@@ -4,11 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { EstadoJuego, RegistroDiario } from '../types';
 import { misiones } from '../data/misiones';
 import { insignias } from '../data/insignias';
-
-// Octalysis CD2: el progreso visible sostiene la motivación intrínseca
-// Nivel máximo: 5 (modelo pentagonal de Bisquerra — cinco competencias SEL)
-const NIVEL_MAXIMO = 5;
-const XP_POR_NIVEL = 200;
+import { NIVEL_MAXIMO, XP_POR_NIVEL, XP_DIARIO } from '../constants/game';
 
 interface AccionesJuego {
   completarMision: (misionId: string, opcionId: string) => void;
@@ -40,7 +36,16 @@ const calcularNivelFn = (xp: number): number => {
 };
 
 const xpParaSiguienteNivelFn = (nivel: number): number => {
-  return nivel * XP_POR_NIVEL;
+  return (nivel + 1) * XP_POR_NIVEL;
+};
+
+const aplicarXP = (xpActual: number): Pick<EstadoJuego, 'xpTotal' | 'nivel' | 'xpParaSiguienteNivel'> => {
+  const nuevoNivel = calcularNivelFn(xpActual);
+  return {
+    xpTotal: xpActual,
+    nivel: nuevoNivel,
+    xpParaSiguienteNivel: xpParaSiguienteNivelFn(nuevoNivel),
+  };
 };
 
 export const useGameStore = create<GameStore>()(
@@ -62,18 +67,12 @@ export const useGameStore = create<GameStore>()(
         if (!opcion) return;
 
         const nuevoXP = state.xpTotal + opcion.xpOtorgado;
-        const nuevoNivel = calcularNivelFn(nuevoXP);
-        const nuevoXPSiguiente = xpParaSiguienteNivelFn(nuevoNivel);
-        const nuevasMisiones = [...state.misionesCompletadas, misionId];
 
         set({
-          xpTotal: nuevoXP,
-          nivel: nuevoNivel,
-          xpParaSiguienteNivel: nuevoXPSiguiente,
-          misionesCompletadas: nuevasMisiones,
+          ...aplicarXP(nuevoXP),
+          misionesCompletadas: [...state.misionesCompletadas, misionId],
         });
 
-        // Verificar insignias después de completar la misión
         get().verificarInsignias();
       },
 
@@ -81,33 +80,26 @@ export const useGameStore = create<GameStore>()(
         const state = get();
         const hoy = new Date().toISOString().split('T')[0];
 
-        // No registrar dos veces en el mismo día
         const yaRegistroHoy = state.registrosDiarios.some(
           (r) => r.fecha === hoy
         );
         if (yaRegistroHoy) return;
-
-        const xpDiario = 20; // XP fijo por registro diario
         const nuevoRegistro: RegistroDiario = {
           fecha: hoy,
           emojiSeleccionado: emoji,
           nota,
           etiquetas,
-          xpOtorgado: xpDiario,
+          xpOtorgado: XP_DIARIO,
         };
 
-        const nuevoXP = state.xpTotal + xpDiario;
-        const nuevoNivel = calcularNivelFn(nuevoXP);
+        const nuevoXP = state.xpTotal + XP_DIARIO;
 
         set({
           registrosDiarios: [...state.registrosDiarios, nuevoRegistro],
-          xpTotal: nuevoXP,
-          nivel: nuevoNivel,
-          xpParaSiguienteNivel: xpParaSiguienteNivelFn(nuevoNivel),
+          ...aplicarXP(nuevoXP),
           ultimoRegistro: hoy,
         });
 
-        // Actualizar racha después de registrar
         get().actualizarRacha();
         get().verificarInsignias();
       },
@@ -115,53 +107,44 @@ export const useGameStore = create<GameStore>()(
       // Octalysis CD2: la racha visible crea momentum y motivación continua
       actualizarRacha: () => {
         const state = get();
-        const hoy = new Date().toISOString().split('T')[0];
-        const ayer = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+        const hoy = new Date();
+        hoy.setHours(0, 0, 0, 0);
+        const fechaHoy = hoy.toISOString().split('T')[0];
+
+        const ayer = new Date(hoy);
+        ayer.setDate(ayer.getDate() - 1);
+        const fechaAyer = ayer.toISOString().split('T')[0];
 
         if (!state.ultimoRegistro) {
           set({ rachaActual: 1 });
           return;
         }
 
-        if (state.ultimoRegistro === ayer) {
-          // Último registro fue ayer → incrementar racha
+        if (state.ultimoRegistro === fechaAyer) {
           set({ rachaActual: state.rachaActual + 1 });
-        } else if (state.ultimoRegistro === hoy) {
-          // Ya registró hoy → no cambiar racha
-        } else {
-          // Más de un día de diferencia → reiniciar racha
+        } else if (state.ultimoRegistro !== fechaHoy) {
           set({ rachaActual: 1 });
         }
       },
 
       verificarInsignias: () => {
         const state = get();
-        const nuevasInsignias: string[] = [...state.insigniasObtenidas];
-
-        insignias.forEach((insignia) => {
-          if (nuevasInsignias.includes(insignia.id)) return;
-
-          if (insignia.competencia === 'general') {
-            // Insignia "Constante": racha de 5 días en el diario
-            if (state.rachaActual >= insignia.misionesRequeridas) {
-              nuevasInsignias.push(insignia.id);
+        const nuevasInsignias = insignias
+          .filter((i) => !state.insigniasObtenidas.includes(i.id))
+          .filter((insignia) => {
+            if (insignia.competencia === 'general') {
+              return state.rachaActual >= insignia.misionesRequeridas;
+            } else {
+              const completadas = misiones.filter(
+                (m) => m.competencia === insignia.competencia && state.misionesCompletadas.includes(m.id)
+              ).length;
+              return completadas >= insignia.misionesRequeridas;
             }
-          } else {
-            // Insignias por competencia SEL: contar misiones completadas de esa competencia
-            const misionesDeCompetencia = misiones.filter(
-              (m) => m.competencia === insignia.competencia
-            );
-            const completadasDeCompetencia = misionesDeCompetencia.filter(
-              (m) => state.misionesCompletadas.includes(m.id)
-            );
-            if (completadasDeCompetencia.length >= insignia.misionesRequeridas) {
-              nuevasInsignias.push(insignia.id);
-            }
-          }
-        });
+          })
+          .map((i) => i.id);
 
-        if (nuevasInsignias.length !== state.insigniasObtenidas.length) {
-          set({ insigniasObtenidas: nuevasInsignias });
+        if (nuevasInsignias.length > 0) {
+          set({ insigniasObtenidas: [...state.insigniasObtenidas, ...nuevasInsignias] });
         }
       },
 

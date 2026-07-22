@@ -6,10 +6,11 @@ import { ColorPorCompetencia, ColorLightPorCompetencia, Colors } from '../consta
 interface InsigniaChipProps {
   insignia: Insignia;
   obtenida: boolean;
+  progreso?: number;
+  requerido?: number;
 }
 
-// Octalysis CD6: las insignias actúan como símbolos de estatus y logro
-export const InsigniaChip: React.FC<InsigniaChipProps> = ({ insignia, obtenida }) => {
+export const InsigniaChip: React.FC<InsigniaChipProps> = ({ insignia, obtenida, progreso = 0, requerido = 1 }) => {
   const colorAcento = ColorPorCompetencia[insignia.competencia];
   const colorFondo = ColorLightPorCompetencia[insignia.competencia];
 
@@ -24,11 +25,22 @@ export const InsigniaChip: React.FC<InsigniaChipProps> = ({ insignia, obtenida }
     );
   }
 
-  // No obtenida: gris con borde punteado, nombre oculto
+  const porcentajeProgreso = Math.min((progreso / requerido) * 100, 100);
+
   return (
     <View style={[styles.chip, styles.chipBloqueada]}>
+      <View style={styles.progresoContenedor}>
+        <View
+          style={[
+            styles.progresoBarraFondo,
+            { width: `${porcentajeProgreso}%`, backgroundColor: colorAcento },
+          ]}
+        />
+      </View>
       <Text style={styles.emoji}>{insignia.emoji}</Text>
-      <Text style={styles.nombreBloqueado}>🔒</Text>
+      <Text style={styles.progresoTexto}>
+        {progreso}/{requerido}
+      </Text>
     </View>
   );
 };
@@ -48,6 +60,20 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.background,
     borderColor: Colors.border,
     borderStyle: 'dashed',
+    justifyContent: 'space-between',
+  },
+  progresoContenedor: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 3,
+    backgroundColor: Colors.border,
+    borderRadius: 16,
+    overflow: 'hidden',
+  },
+  progresoBarraFondo: {
+    height: '100%',
   },
   emoji: {
     fontSize: 28,
@@ -63,5 +89,10 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: Colors.textTertiary,
     fontWeight: '500',
+  },
+  progresoTexto: {
+    fontSize: 10,
+    color: Colors.textTertiary,
+    fontWeight: '600',
   },
 });

@@ -13,11 +13,8 @@ import { useGameStore } from '../../store/useGameStore';
 import { useStreak } from '../../hooks/useStreak';
 import { EmojiSelector } from '../../components/EmojiSelector';
 import { Colors } from '../../constants/colors';
+import { EMOTION_TAGS } from '../../constants/game';
 import type { RegistroDiario } from '../../types';
-
-const ETIQUETAS_DISPONIBLES = [
-  'estres', 'alegria', 'frustracion', 'ansiedad', 'calma', 'motivacion',
-];
 
 // El diario emocional fortalece la conciencia emocional (Bisquerra, Nivel 1 SEL)
 export default function DiarioScreen() {
@@ -47,6 +44,10 @@ export default function DiarioScreen() {
   const handleGuardar = () => {
     if (!puedeRegistrarHoy) {
       Alert.alert('Ya registraste hoy', 'Solo puedes hacer un registro por día. ¡Vuelve mañana!');
+      return;
+    }
+    if (!emojiSeleccionado) {
+      Alert.alert('Selecciona tu emoción', 'Necesitas elegir cómo te sientes para continuar.');
       return;
     }
     registrarDiario(emojiSeleccionado, nota, etiquetasSeleccionadas);
@@ -106,7 +107,7 @@ export default function DiarioScreen() {
 
             <Text style={[styles.pregunta, { marginTop: 20 }]}>Etiquetas</Text>
             <View style={styles.etiquetasContenedor}>
-              {ETIQUETAS_DISPONIBLES.map((etiqueta) => (
+              {EMOTION_TAGS.map((etiqueta) => (
                 <TouchableOpacity
                   key={etiqueta}
                   style={[styles.etiqueta, etiquetasSeleccionadas.includes(etiqueta) && styles.etiquetaActiva]}
