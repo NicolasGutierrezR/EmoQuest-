@@ -7,8 +7,9 @@ import {
   RefreshControl,
   ScrollView,
   TouchableOpacity,
+  Modal,
 } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useGameStore } from '../../store/useGameStore';
 import { MisionCard } from '../../components/MisionCard';
@@ -30,6 +31,14 @@ export default function MisionesScreen() {
   const misionesCompletadas = useGameStore((s) => s.misionesCompletadas);
   const [refrescando, setRefrescando] = React.useState(false);
   const [filtroCompetencia, setFiltroCompetencia] = React.useState<string | null>(null);
+  const [menuAbierto, setMenuAbierto] = React.useState(false);
+  const [, setActualizacion] = React.useState(0);
+
+  useFocusEffect(
+    React.useCallback(() => {
+      setActualizacion((prev) => prev + 1);
+    }, [])
+  );
 
   const secciones: SeccionMisiones[] = [1, 2, 3, 4, 5].map((n) => ({
     title: `Nivel ${n}`,
@@ -52,32 +61,64 @@ export default function MisionesScreen() {
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.encabezado}>
         <Text style={styles.titulo}>Misiones</Text>
-        <View style={styles.nivelBadge}>
-          <Text style={styles.nivelTexto}>Nv. {nivel}</Text>
+        <View style={styles.headerRight}>
+          <TouchableOpacity
+            onPress={() => setMenuAbierto(true)}
+            style={styles.btnFiltro}
+          >
+            <Text style={styles.iconoFiltro}>☰</Text>
+          </TouchableOpacity>
+          <View style={styles.nivelBadge}>
+            <Text style={styles.nivelTexto}>Nv. {nivel}</Text>
+          </View>
         </View>
       </View>
 
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.filtrosContenedor}
-        style={styles.filtrosScroll}
+      <Modal
+        visible={menuAbierto}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setMenuAbierto(false)}
       >
-        {competenciasDisponibles.map((comp) => (
-          <TouchableOpacity
-            key={comp || 'todos'}
-            onPress={() => setFiltroCompetencia(comp)}
-            style={[
-              styles.filtroPill,
-              filtroCompetencia === comp && styles.filtroPillActivo,
-            ]}
-          >
-            <Text style={[styles.filtroPillTexto, filtroCompetencia === comp && styles.filtroPillTextoActivo]}>
-              {comp === null ? 'Todas' : COMPETENCIA_EMOJIS[comp]}
-            </Text>
-          </TouchableOpacity>
-        ))}
-      </ScrollView>
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContenido}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitulo}>Filtrar por competencia</Text>
+              <TouchableOpacity onPress={() => setMenuAbierto(false)}>
+                <Text style={styles.modalClose}>✕</Text>
+              </TouchableOpacity>
+            </View>
+            <ScrollView style={styles.modalScroll}>
+              {competenciasDisponibles.map((comp) => (
+                <TouchableOpacity
+                  key={comp || 'todos'}
+                  onPress={() => {
+                    setFiltroCompetencia(comp);
+                    setMenuAbierto(false);
+                  }}
+                  style={[
+                    styles.opcionFiltro,
+                    filtroCompetencia === comp && styles.opcionFiltroActivo,
+                  ]}
+                >
+                  <Text style={styles.opcionEmoji}>
+                    {comp === null ? '✓' : COMPETENCIA_EMOJIS[comp]}
+                  </Text>
+                  <Text style={[
+                    styles.opcionTexto,
+                    filtroCompetencia === comp && styles.opcionTextoActivo,
+                  ]}>
+                    {comp === null ? 'Todas las competencias' : comp.replace(/_/g, ' ')}
+                  </Text>
+                  {filtroCompetencia === comp && (
+                    <Text style={styles.checkmark}>✓</Text>
+                  )}
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
 
       {totalMisionesFiltradasDisponibles === 0 && (
         <View style={styles.mensajeVacio}>
@@ -161,6 +202,9 @@ const styles = StyleSheet.create({
     paddingBottom: 10,
   },
   titulo: { fontSize: 28, fontWeight: '800', color: Colors.textPrimary, letterSpacing: -0.5 },
+  headerRight: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  btnFiltro: { padding: 8 },
+  iconoFiltro: { fontSize: 24, color: Colors.primary, fontWeight: '700' },
   nivelBadge: {
     backgroundColor: Colors.primary,
     borderRadius: 100,
@@ -168,6 +212,42 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   nivelTexto: { color: Colors.surface, fontWeight: '700', fontSize: 13 },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.4)',
+    justifyContent: 'flex-end',
+  },
+  modalContenido: {
+    backgroundColor: Colors.surface,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    paddingTop: 16,
+    maxHeight: '80%',
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+    paddingBottom: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.border,
+  },
+  modalTitulo: { fontSize: 18, fontWeight: '700', color: Colors.textPrimary },
+  modalClose: { fontSize: 24, color: Colors.textSecondary, fontWeight: '600' },
+  modalScroll: { paddingHorizontal: 20 },
+  opcionFiltro: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.border,
+  },
+  opcionFiltroActivo: { backgroundColor: Colors.primaryMuted, marginHorizontal: -20, paddingHorizontal: 20 },
+  opcionEmoji: { fontSize: 20, marginRight: 12 },
+  opcionTexto: { flex: 1, fontSize: 15, color: Colors.textSecondary, fontWeight: '500' },
+  opcionTextoActivo: { color: Colors.primary, fontWeight: '700' },
+  checkmark: { fontSize: 18, color: Colors.primary, fontWeight: '700' },
   lista: { paddingBottom: 110 },
   seccionEncabezado: {
     paddingHorizontal: 20,
@@ -203,22 +283,6 @@ const styles = StyleSheet.create({
   misionBloqueadaTexto: { flex: 1 },
   misionBloqueadaTitulo: { fontSize: 15, fontWeight: '600', color: Colors.textTertiary },
   misionBloqueadaDesc: { fontSize: 12, color: Colors.textTertiary, marginTop: 2 },
-  filtrosScroll: { maxHeight: 50 },
-  filtrosContenedor: { paddingHorizontal: 16, gap: 8, paddingVertical: 12 },
-  filtroPill: {
-    paddingHorizontal: 14,
-    paddingVertical: 7,
-    borderRadius: 100,
-    backgroundColor: Colors.primaryMuted,
-    borderWidth: 1.5,
-    borderColor: Colors.primary,
-  },
-  filtroPillActivo: {
-    backgroundColor: Colors.primary,
-    borderColor: Colors.primary,
-  },
-  filtroPillTexto: { fontSize: 13, fontWeight: '600', color: Colors.primary },
-  filtroPillTextoActivo: { color: Colors.surface },
   mensajeVacio: {
     flex: 1,
     justifyContent: 'center',

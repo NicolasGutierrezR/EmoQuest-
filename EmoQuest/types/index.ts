@@ -57,4 +57,5 @@ export interface EstadoJuego {
   insigniasObtenidas: string[];  // IDs
   registrosDiarios: RegistroDiario[];
   ultimoRegistro: string | null; // ISO date
+  respuestasMisiones: Record<string, string>; // misionId -> opcionId elegido
 }

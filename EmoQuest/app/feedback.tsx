@@ -136,7 +136,7 @@ export default function FeedbackScreen() {
         {/* CTA */}
         <TouchableOpacity
           style={[styles.boton, { backgroundColor: colorAcento }]}
-          onPress={() => router.push('/misiones')}
+          onPress={() => router.back()}
           activeOpacity={0.88}
         >
           <Text style={styles.botonTexto}>Volver a misiones</Text>

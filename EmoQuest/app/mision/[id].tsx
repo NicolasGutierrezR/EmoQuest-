@@ -1,16 +1,18 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   View,
   Text,
   ScrollView,
   TouchableOpacity,
   StyleSheet,
+  Animated,
 } from 'react-native';
 import { useLocalSearchParams, useRouter, Stack } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useGameStore } from '../../store/useGameStore';
 import { misiones } from '../../data/misiones';
 import { ColorPorCompetencia, ColorLightPorCompetencia, Colors } from '../../constants/colors';
+import type { Opcion } from '../../types';
 
 const NOMBRE_COMPETENCIA: Record<string, string> = {
   conciencia_emocional: 'Conciencia emocional',
@@ -25,14 +27,26 @@ export default function MisionActivaScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const misionesCompletadas = useGameStore((s) => s.misionesCompletadas);
+  const respuestasMisiones = useGameStore((s) => s.respuestasMisiones);
 
   const mision = misiones.find((m) => m.id === id);
-  const [opcionSeleccionada, setOpcionSeleccionada] = useState<string | null>(null);
+  const [opcionSeleccionada, setOpcionSeleccionada] = useState<string | null>(
+    () => respuestasMisiones[id ?? ''] ?? null
+  );
 
   if (!mision) {
     return (
       <SafeAreaView style={styles.safeArea}>
-        <Text style={styles.errorTexto}>Misión no encontrada.</Text>
+        <View style={styles.noEncontradaContenedor}>
+          <Text style={styles.noEncontradaEmoji}>🔍</Text>
+          <Text style={styles.noEncontradaTitulo}>Misión no encontrada</Text>
+          <Text style={styles.noEncontradaTexto}>
+            Es posible que el enlace sea incorrecto o que esta misión ya no exista.
+          </Text>
+          <TouchableOpacity style={styles.botonVolver} onPress={() => router.back()}>
+            <Text style={styles.botonVolverTexto}>← Volver</Text>
+          </TouchableOpacity>
+        </View>
       </SafeAreaView>
     );
   }
@@ -40,6 +54,9 @@ export default function MisionActivaScreen() {
   const colorAcento = ColorPorCompetencia[mision.competencia];
   const colorFondo = ColorLightPorCompetencia[mision.competencia];
   const yaCompletada = misionesCompletadas.includes(mision.id);
+  const opcionElegida = yaCompletada
+    ? mision.opciones.find((o) => o.id === opcionSeleccionada)
+    : undefined;
 
   const handleConfirmar = () => {
     if (!opcionSeleccionada) return;
@@ -67,7 +84,7 @@ export default function MisionActivaScreen() {
             </Text>
           </View>
           <View style={styles.nivelBadge}>
-            {'★'.repeat(mision.nivel).padEnd(5, '☆').split('').map((s, i) => (
+            {'★'.repeat(Math.min(mision.nivel, 5)).padEnd(5, '☆').split('').map((s, i) => (
               <Text key={i} style={{ color: colorAcento, fontSize: 14 }}>{s}</Text>
             ))}
           </View>
@@ -80,48 +97,45 @@ export default function MisionActivaScreen() {
         </View>
 
         {/* Opciones */}
-        <Text style={styles.instruccion}>¿Qué harías en esta situación?</Text>
+        <Text style={styles.instruccion}>
+          {yaCompletada ? 'Tu respuesta:' : '¿Qué harías en esta situación?'}
+        </Text>
 
-        {mision.opciones.map((opcion) => {
-          const seleccionada = opcionSeleccionada === opcion.id;
-          return (
-            <TouchableOpacity
-              key={opcion.id}
-              style={[
-                styles.opcionCard,
-                seleccionada && {
-                  borderColor: colorAcento,
-                  backgroundColor: colorFondo,
-                },
-              ]}
-              onPress={() => !yaCompletada && setOpcionSeleccionada(opcion.id)}
-              activeOpacity={0.8}
-            >
-              <View style={[styles.radio, seleccionada && { borderColor: colorAcento }]}>
-                {seleccionada && (
-                  <View style={[styles.radioDentro, { backgroundColor: colorAcento }]} />
-                )}
-              </View>
-              <Text style={[styles.opcionTexto, seleccionada && { color: Colors.textPrimary }]}>
-                {opcion.texto}
-              </Text>
-            </TouchableOpacity>
-          );
-        })}
+        {mision.opciones.map((opcion) => (
+          <OpcionItem
+            key={opcion.id}
+            opcion={opcion}
+            seleccionada={opcionSeleccionada === opcion.id}
+            deshabilitada={yaCompletada}
+            colorAcento={colorAcento}
+            colorFondo={colorFondo}
+            onPress={() => setOpcionSeleccionada(opcion.id)}
+          />
+        ))}
+
+        {/* Feedback de revisión (misión ya completada) */}
+        {yaCompletada && opcionElegida && (
+          <View style={[styles.feedbackCard, { backgroundColor: colorFondo, borderColor: colorAcento }]}>
+            <Text style={[styles.feedbackLabel, { color: colorAcento }]}>
+              {opcionElegida.esOptima ? '✨ Retroalimentación' : '💬 Retroalimentación'}
+            </Text>
+            <Text style={styles.feedbackTexto}>{opcionElegida.feedback}</Text>
+          </View>
+        )}
 
         {/* Botón de confirmar */}
-        <TouchableOpacity
-          style={[
-            styles.botonConfirmar,
-            { backgroundColor: opcionSeleccionada ? colorAcento : Colors.border },
-          ]}
-          onPress={handleConfirmar}
-          disabled={!opcionSeleccionada}
-        >
-          <Text style={styles.botonTexto}>
-            {yaCompletada ? 'Misión completada' : 'Confirmar respuesta'}
-          </Text>
-        </TouchableOpacity>
+        {!yaCompletada && (
+          <TouchableOpacity
+            style={[
+              styles.botonConfirmar,
+              { backgroundColor: opcionSeleccionada ? colorAcento : Colors.border },
+            ]}
+            onPress={handleConfirmar}
+            disabled={!opcionSeleccionada}
+          >
+            <Text style={styles.botonTexto}>Confirmar respuesta</Text>
+          </TouchableOpacity>
+        )}
 
         {yaCompletada && (
           <Text style={styles.completadaTexto}>
@@ -133,6 +147,54 @@ export default function MisionActivaScreen() {
   );
 }
 
+interface OpcionItemProps {
+  opcion: Opcion;
+  seleccionada: boolean;
+  deshabilitada: boolean;
+  colorAcento: string;
+  colorFondo: string;
+  onPress: () => void;
+}
+
+const OpcionItem: React.FC<OpcionItemProps> = ({
+  opcion,
+  seleccionada,
+  deshabilitada,
+  colorAcento,
+  colorFondo,
+  onPress,
+}) => {
+  const escala = useRef(new Animated.Value(1)).current;
+
+  const handlePress = () => {
+    if (deshabilitada) return;
+    Animated.sequence([
+      Animated.spring(escala, { toValue: 0.97, damping: 10, stiffness: 300, useNativeDriver: true }),
+      Animated.spring(escala, { toValue: 1, damping: 10, useNativeDriver: true }),
+    ]).start();
+    onPress();
+  };
+
+  return (
+    <TouchableOpacity onPress={handlePress} activeOpacity={0.8} disabled={deshabilitada}>
+      <Animated.View
+        style={[
+          styles.opcionCard,
+          seleccionada && { borderColor: colorAcento, backgroundColor: colorFondo },
+          { transform: [{ scale: escala }] },
+        ]}
+      >
+        <View style={[styles.radio, seleccionada && { borderColor: colorAcento }]}>
+          {seleccionada && <View style={[styles.radioDentro, { backgroundColor: colorAcento }]} />}
+        </View>
+        <Text style={[styles.opcionTexto, seleccionada && { color: Colors.textPrimary }]}>
+          {opcion.texto}
+        </Text>
+      </Animated.View>
+    </TouchableOpacity>
+  );
+};
+
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
@@ -142,12 +204,28 @@ const styles = StyleSheet.create({
     padding: 20,
     paddingBottom: 40,
   },
-  errorTexto: {
-    fontSize: 16,
+  noEncontradaContenedor: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 32,
+  },
+  noEncontradaEmoji: { fontSize: 56, marginBottom: 16 },
+  noEncontradaTitulo: { fontSize: 20, fontWeight: '700', color: Colors.textPrimary, marginBottom: 8 },
+  noEncontradaTexto: {
+    fontSize: 14,
     color: Colors.textSecondary,
     textAlign: 'center',
-    marginTop: 40,
+    lineHeight: 20,
+    marginBottom: 24,
   },
+  botonVolver: {
+    backgroundColor: Colors.primary,
+    borderRadius: 100,
+    paddingHorizontal: 28,
+    paddingVertical: 14,
+  },
+  botonVolverTexto: { color: Colors.surface, fontWeight: '700', fontSize: 15 },
   metaFila: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -227,6 +305,24 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 14,
     color: Colors.textSecondary,
+    lineHeight: 20,
+  },
+  feedbackCard: {
+    borderRadius: 16,
+    borderWidth: 1.5,
+    padding: 16,
+    marginTop: 8,
+    marginBottom: 8,
+  },
+  feedbackLabel: {
+    fontSize: 12,
+    fontWeight: '700',
+    marginBottom: 6,
+    textTransform: 'uppercase',
+  },
+  feedbackTexto: {
+    fontSize: 14,
+    color: Colors.textPrimary,
     lineHeight: 20,
   },
   botonConfirmar: {

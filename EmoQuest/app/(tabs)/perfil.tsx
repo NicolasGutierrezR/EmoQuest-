@@ -30,7 +30,7 @@ export default function PerfilScreen() {
   const insigniasObtenidas = useGameStore((s) => s.insigniasObtenidas);
   const setNombreUsuario = useGameStore((s) => s.setNombreUsuario);
 
-  const { xpEnNivelActual, xpRangoNivel } = useXP();
+  const { xpEnNivelActual, xpRangoNivel, esNivelMaximo } = useXP();
   const insigniasProgress = useInsigniaProgress();
   const competenciaStats = useCompetenciaStats();
   const [modalVisible, setModalVisible] = useState(false);
@@ -83,7 +83,7 @@ export default function PerfilScreen() {
         {/* XP progress */}
         <View style={styles.xpCard}>
           <Text style={styles.seccionTitulo}>Progreso de nivel</Text>
-          <XPBar xpActual={xpEnNivelActual} xpMaximo={xpRangoNivel} nivel={nivel} />
+          <XPBar xpActual={xpEnNivelActual} xpMaximo={xpRangoNivel} nivel={nivel} esNivelMaximo={esNivelMaximo} />
         </View>
 
         {/* Competencias */}

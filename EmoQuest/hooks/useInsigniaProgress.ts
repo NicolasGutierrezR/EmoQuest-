@@ -13,10 +13,11 @@ export interface InsigniaProgress {
 export const useInsigniaProgress = () => {
   const misionesCompletadas = useGameStore((s) => s.misionesCompletadas);
   const rachaActual = useGameStore((s) => s.rachaActual);
+  const insigniasObtenidas = useGameStore((s) => s.insigniasObtenidas);
 
   return useMemo(() => {
     return insignias.map((insignia): InsigniaProgress => {
-      const obtenida = useGameStore.getState().insigniasObtenidas.includes(insignia.id);
+      const obtenida = insigniasObtenidas.includes(insignia.id);
 
       if (insignia.competencia === 'general') {
         return {
@@ -41,5 +42,5 @@ export const useInsigniaProgress = () => {
         };
       }
     });
-  }, [misionesCompletadas, rachaActual]);
+  }, [misionesCompletadas, rachaActual, insigniasObtenidas]);
 };

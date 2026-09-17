@@ -28,15 +28,16 @@ const estadoInicial: EstadoJuego = {
   insigniasObtenidas: [],
   registrosDiarios: [],
   ultimoRegistro: null,
+  respuestasMisiones: {},
 };
 
 const calcularNivelFn = (xp: number): number => {
-  // Fórmula: nivel = floor(xp / 200) + 1, máximo nivel 5
+  // Fórmula: nivel = floor(xp / XP_POR_NIVEL) + 1, máximo nivel 5
   return Math.min(Math.floor(xp / XP_POR_NIVEL) + 1, NIVEL_MAXIMO);
 };
 
 const xpParaSiguienteNivelFn = (nivel: number): number => {
-  return (nivel + 1) * XP_POR_NIVEL;
+  return nivel * XP_POR_NIVEL;
 };
 
 const aplicarXP = (xpActual: number): Pick<EstadoJuego, 'xpTotal' | 'nivel' | 'xpParaSiguienteNivel'> => {
@@ -46,6 +47,20 @@ const aplicarXP = (xpActual: number): Pick<EstadoJuego, 'xpTotal' | 'nivel' | 'x
     nivel: nuevoNivel,
     xpParaSiguienteNivel: xpParaSiguienteNivelFn(nuevoNivel),
   };
+};
+
+// Función pura: dado el último registro y la racha actual, calcula la nueva racha.
+// Aislada del store para poder calcularla ANTES de sobrescribir ultimoRegistro.
+const calcularNuevaRacha = (rachaActual: number, ultimoRegistro: string | null, hoy: string): number => {
+  if (!ultimoRegistro) return 1;
+  if (ultimoRegistro === hoy) return rachaActual;
+
+  const fechaHoy = new Date(`${hoy}T00:00:00`);
+  const ayer = new Date(fechaHoy);
+  ayer.setDate(ayer.getDate() - 1);
+  const fechaAyer = ayer.toISOString().split('T')[0];
+
+  return ultimoRegistro === fechaAyer ? rachaActual + 1 : 1;
 };
 
 export const useGameStore = create<GameStore>()(
@@ -71,6 +86,7 @@ export const useGameStore = create<GameStore>()(
         set({
           ...aplicarXP(nuevoXP),
           misionesCompletadas: [...state.misionesCompletadas, misionId],
+          respuestasMisiones: { ...state.respuestasMisiones, [misionId]: opcionId },
         });
 
         get().verificarInsignias();
@@ -93,38 +109,23 @@ export const useGameStore = create<GameStore>()(
         };
 
         const nuevoXP = state.xpTotal + XP_DIARIO;
+        const nuevaRacha = calcularNuevaRacha(state.rachaActual, state.ultimoRegistro, hoy);
 
         set({
           registrosDiarios: [...state.registrosDiarios, nuevoRegistro],
           ...aplicarXP(nuevoXP),
           ultimoRegistro: hoy,
+          rachaActual: nuevaRacha,
         });
 
-        get().actualizarRacha();
         get().verificarInsignias();
       },
 
       // Octalysis CD2: la racha visible crea momentum y motivación continua
       actualizarRacha: () => {
         const state = get();
-        const hoy = new Date();
-        hoy.setHours(0, 0, 0, 0);
-        const fechaHoy = hoy.toISOString().split('T')[0];
-
-        const ayer = new Date(hoy);
-        ayer.setDate(ayer.getDate() - 1);
-        const fechaAyer = ayer.toISOString().split('T')[0];
-
-        if (!state.ultimoRegistro) {
-          set({ rachaActual: 1 });
-          return;
-        }
-
-        if (state.ultimoRegistro === fechaAyer) {
-          set({ rachaActual: state.rachaActual + 1 });
-        } else if (state.ultimoRegistro !== fechaHoy) {
-          set({ rachaActual: 1 });
-        }
+        const hoy = new Date().toISOString().split('T')[0];
+        set({ rachaActual: calcularNuevaRacha(state.rachaActual, state.ultimoRegistro, hoy) });
       },
 
       verificarInsignias: () => {
@@ -159,6 +160,8 @@ export const useGameStore = create<GameStore>()(
     {
       name: 'emoquest-storage',
       storage: createJSONStorage(() => AsyncStorage),
+      version: 1,
+      migrate: (persistedState) => persistedState as GameStore,
     }
   )
 );

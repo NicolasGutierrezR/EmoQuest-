@@ -277,7 +277,7 @@ export const misiones: Mision[] = [
         texto: 'Intervengo serenamente: "Voy a retomar el hilo de la presentación para que podamos cubrir todos los puntos a tiempo."',
         esOptima: true,
         feedback:
-          'Bisquerra describe la asertividad como la capacidad de expresar las propias necesidades sin agredir ni ceder. Una intervención directa y calm gestiona la situación sin exponer negativamente a tu compañero.',
+          'Bisquerra describe la asertividad como la capacidad de expresar las propias necesidades sin agredir ni ceder. Una intervención directa y calma gestiona la situación sin exponer negativamente a tu compañero.',
         xpOtorgado: 50,
       },
       {

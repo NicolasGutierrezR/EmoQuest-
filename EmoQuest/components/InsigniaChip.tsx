@@ -1,5 +1,5 @@
-import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { View, Text, StyleSheet, Animated, Easing } from 'react-native';
 import type { Insignia } from '../types';
 import { ColorPorCompetencia, ColorLightPorCompetencia, Colors } from '../constants/colors';
 
@@ -13,6 +13,18 @@ interface InsigniaChipProps {
 export const InsigniaChip: React.FC<InsigniaChipProps> = ({ insignia, obtenida, progreso = 0, requerido = 1 }) => {
   const colorAcento = ColorPorCompetencia[insignia.competencia];
   const colorFondo = ColorLightPorCompetencia[insignia.competencia];
+  const porcentajeProgreso = Math.min(Math.max((progreso / requerido) * 100, 0), 100);
+  const anchoAnimado = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (obtenida) return;
+    Animated.timing(anchoAnimado, {
+      toValue: porcentajeProgreso,
+      duration: 600,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: false,
+    }).start();
+  }, [porcentajeProgreso, obtenida]);
 
   if (obtenida) {
     return (
@@ -25,19 +37,23 @@ export const InsigniaChip: React.FC<InsigniaChipProps> = ({ insignia, obtenida, 
     );
   }
 
-  const porcentajeProgreso = Math.min((progreso / requerido) * 100, 100);
-
   return (
     <View style={[styles.chip, styles.chipBloqueada]}>
       <View style={styles.progresoContenedor}>
-        <View
+        <Animated.View
           style={[
             styles.progresoBarraFondo,
-            { width: `${porcentajeProgreso}%`, backgroundColor: colorAcento },
+            {
+              backgroundColor: colorAcento,
+              width: anchoAnimado.interpolate({ inputRange: [0, 100], outputRange: ['0%', '100%'] }),
+            },
           ]}
         />
       </View>
       <Text style={styles.emoji}>{insignia.emoji}</Text>
+      <Text style={styles.nombreBloqueado} numberOfLines={2}>
+        {insignia.nombre}
+      </Text>
       <Text style={styles.progresoTexto}>
         {progreso}/{requerido}
       </Text>
@@ -48,7 +64,7 @@ export const InsigniaChip: React.FC<InsigniaChipProps> = ({ insignia, obtenida, 
 const styles = StyleSheet.create({
   chip: {
     width: 90,
-    height: 90,
+    height: 100,
     borderRadius: 16,
     borderWidth: 2,
     justifyContent: 'center',
@@ -86,9 +102,11 @@ const styles = StyleSheet.create({
     lineHeight: 14,
   },
   nombreBloqueado: {
-    fontSize: 12,
+    fontSize: 11,
     color: Colors.textTertiary,
     fontWeight: '500',
+    textAlign: 'center',
+    lineHeight: 14,
   },
   progresoTexto: {
     fontSize: 10,

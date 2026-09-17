@@ -1,5 +1,5 @@
-import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { View, Text, TouchableOpacity, StyleSheet, Animated } from 'react-native';
 import type { Mision } from '../types';
 import { ColorPorCompetencia, ColorLightPorCompetencia, Colors } from '../constants/colors';
 
@@ -21,41 +21,53 @@ const NOMBRE_COMPETENCIA: Record<string, string> = {
 export const MisionCard: React.FC<MisionCardProps> = ({ mision, onPress, completada }) => {
   const colorAcento = ColorPorCompetencia[mision.competencia];
   const colorFondo = ColorLightPorCompetencia[mision.competencia];
-  const xpMax = Math.max(...mision.opciones.map((o) => o.xpOtorgado));
+  const xpMax = Math.max(...mision.opciones.map((o) => o.xpOtorgado), 0);
+
+  const opacidad = useRef(new Animated.Value(0)).current;
+  const traslado = useRef(new Animated.Value(12)).current;
+
+  useEffect(() => {
+    Animated.parallel([
+      Animated.timing(opacidad, { toValue: 1, duration: 300, useNativeDriver: true }),
+      Animated.spring(traslado, { toValue: 0, damping: 14, stiffness: 120, useNativeDriver: true }),
+    ]).start();
+  }, []);
 
   return (
-    <TouchableOpacity
-      style={styles.card}
-      onPress={onPress}
-      disabled={completada}
-      activeOpacity={0.82}
-    >
-      {/* Overlay de completada */}
-      {completada && (
-        <View style={[styles.overlay, { backgroundColor: colorFondo }]}>
-          <Text style={[styles.overlayIcono, { color: colorAcento }]}>✅</Text>
-          <Text style={[styles.overlayTexto, { color: colorAcento }]}>Completada · +{xpMax} XP</Text>
-        </View>
-      )}
+    <Animated.View style={{ opacity: opacidad, transform: [{ translateY: traslado }] }}>
+      <TouchableOpacity
+        style={styles.card}
+        onPress={onPress}
+        disabled={completada}
+        activeOpacity={0.82}
+      >
+        {/* Overlay de completada */}
+        {completada && (
+          <View style={[styles.overlay, { backgroundColor: colorFondo }]}>
+            <Text style={[styles.overlayIcono, { color: colorAcento }]}>✅</Text>
+            <Text style={[styles.overlayTexto, { color: colorAcento }]}>Completada · +{xpMax} XP</Text>
+          </View>
+        )}
 
-      {/* Header strip */}
-      <View style={[styles.headerStrip, { backgroundColor: colorAcento }]}>
-        <View style={styles.competenciaBadge}>
-          <Text style={styles.textoCompetencia}>{NOMBRE_COMPETENCIA[mision.competencia]}</Text>
+        {/* Header strip */}
+        <View style={[styles.headerStrip, { backgroundColor: colorAcento }]}>
+          <View style={styles.competenciaBadge}>
+            <Text style={styles.textoCompetencia}>{NOMBRE_COMPETENCIA[mision.competencia]}</Text>
+          </View>
+          <Text style={styles.headerXP}>+{xpMax} XP</Text>
         </View>
-        <Text style={styles.headerXP}>+{xpMax} XP</Text>
-      </View>
 
-      {/* Content */}
-      <View style={styles.contenido}>
-        <Text style={styles.titulo}>{mision.titulo}</Text>
-        <Text style={styles.descripcion} numberOfLines={2}>{mision.descripcion}</Text>
-        <View style={styles.pie}>
-          <Text style={styles.nivel}>Nivel {mision.nivel}</Text>
-          <Text style={[styles.chevron, { color: colorAcento }]}>›</Text>
+        {/* Content */}
+        <View style={styles.contenido}>
+          <Text style={styles.titulo}>{mision.titulo}</Text>
+          <Text style={styles.descripcion} numberOfLines={2}>{mision.descripcion}</Text>
+          <View style={styles.pie}>
+            <Text style={styles.nivel}>Nivel {mision.nivel}</Text>
+            <Text style={[styles.chevron, { color: colorAcento }]}>›</Text>
+          </View>
         </View>
-      </View>
-    </TouchableOpacity>
+      </TouchableOpacity>
+    </Animated.View>
   );
 };
 

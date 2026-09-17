@@ -22,14 +22,14 @@ export default function HomeScreen() {
   const nombreUsuario = useGameStore((s) => s.nombreUsuario);
   const nivel = useGameStore((s) => s.nivel);
   const misionesCompletadas = useGameStore((s) => s.misionesCompletadas);
-  const { xpTotal, xpEnNivelActual, xpRangoNivel } = useXP();
+  const { xpTotal, xpEnNivelActual, xpRangoNivel, esNivelMaximo } = useXP();
   const { rachaActual, puedeRegistrarHoy } = useStreak();
 
   const misionDelDia = useMemo(
     () =>
       misiones.find(
         (m) => m.nivel === nivel && !misionesCompletadas.includes(m.id)
-      ) ?? misiones.find((m) => !misionesCompletadas.includes(m.id)),
+      ),
     [nivel, misionesCompletadas]
   );
 
@@ -65,6 +65,7 @@ export default function HomeScreen() {
             xpActual={xpEnNivelActual}
             xpMaximo={xpRangoNivel}
             nivel={nivel}
+            esNivelMaximo={esNivelMaximo}
           />
         </View>
 

@@ -2,6 +2,7 @@ import '../global.css';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { Colors } from '../constants/colors';
 
 export default function RootLayout() {
   return (
@@ -15,8 +16,8 @@ export default function RootLayout() {
             headerShown: true,
             headerTitle: 'Misión',
             headerBackTitle: 'Volver',
-            headerStyle: { backgroundColor: '#F6F3FF' },
-            headerTintColor: '#6C47FF',
+            headerStyle: { backgroundColor: Colors.background },
+            headerTintColor: Colors.primary,
             headerShadowVisible: false,
           }}
         />
@@ -26,8 +27,8 @@ export default function RootLayout() {
             headerShown: true,
             headerTitle: 'Resultado',
             headerBackTitle: 'Misiones',
-            headerStyle: { backgroundColor: '#F6F3FF' },
-            headerTintColor: '#6C47FF',
+            headerStyle: { backgroundColor: Colors.background },
+            headerTintColor: Colors.primary,
             headerShadowVisible: false,
           }}
         />

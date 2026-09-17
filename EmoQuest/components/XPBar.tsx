@@ -6,12 +6,13 @@ interface XPBarProps {
   xpActual: number;
   xpMaximo: number;
   nivel: number;
+  esNivelMaximo?: boolean;
 }
 
 // Octalysis CD2: la barra de progreso animada hace el avance tangible y motivador
-export const XPBar: React.FC<XPBarProps> = ({ xpActual, xpMaximo, nivel }) => {
+export const XPBar: React.FC<XPBarProps> = ({ xpActual, xpMaximo, nivel, esNivelMaximo = false }) => {
   const progreso = useRef(new Animated.Value(0)).current;
-  const porcentaje = Math.min(xpActual / xpMaximo, 1);
+  const porcentaje = esNivelMaximo ? 1 : Math.min(xpActual / xpMaximo, 1);
   const xpRestante = Math.max(xpMaximo - xpActual, 0);
 
   useEffect(() => {
@@ -33,14 +34,18 @@ export const XPBar: React.FC<XPBarProps> = ({ xpActual, xpMaximo, nivel }) => {
         <View style={styles.nivelBadge}>
           <Text style={styles.nivelTexto}>Nv. {nivel}</Text>
         </View>
-        <Text style={styles.xpRestante}>{xpRestante} XP para subir</Text>
+        <Text style={styles.xpRestante}>
+          {esNivelMaximo ? 'Nivel máximo' : `${xpRestante} XP para subir`}
+        </Text>
       </View>
       <View style={styles.barraFondo}>
         <Animated.View style={[styles.barraRelleno, barraAnimada]}>
           <View style={styles.barraShimmer} />
         </Animated.View>
       </View>
-      <Text style={styles.xpTexto}>{xpActual} / {xpMaximo} XP</Text>
+      <Text style={styles.xpTexto}>
+        {esNivelMaximo ? '¡Nivel máximo alcanzado! 🏆' : `${xpActual} / ${xpMaximo} XP`}
+      </Text>
     </View>
   );
 };
