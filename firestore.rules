@@ -1,0 +1,31 @@
+rules_version = '2';
+
+// Reglas de seguridad de EmoQuest.
+// Cada usuario solo puede leer y escribir su propio documento (users/{uid}) y su
+// propio diario (users/{uid}/diario/{fecha}). Nadie puede ver ni modificar datos
+// de otra persona. Además, el XP y las listas de progreso solo pueden crecer,
+// nunca retroceder, como defensa básica contra manipulación desde el cliente.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /users/{userId} {
+      allow read: if request.auth != null && request.auth.uid == userId;
+      allow create: if request.auth != null && request.auth.uid == userId;
+      allow update: if request.auth != null
+        && request.auth.uid == userId
+        && request.resource.data.xpTotal >= resource.data.xpTotal
+        && request.resource.data.misionesCompletadas.size() >= resource.data.misionesCompletadas.size()
+        && request.resource.data.insigniasObtenidas.size() >= resource.data.insigniasObtenidas.size();
+      allow delete: if false;
+
+      // El diario es de solo creación: una vez escrito un día, no se puede editar
+      // ni borrar. Esto refleja la misma regla que ya existe en el cliente
+      // ("solo un registro por día") pero del lado del servidor.
+      match /diario/{fecha} {
+        allow read: if request.auth != null && request.auth.uid == userId;
+        allow create: if request.auth != null && request.auth.uid == userId;
+        allow update, delete: if false;
+      }
+    }
+  }
+}

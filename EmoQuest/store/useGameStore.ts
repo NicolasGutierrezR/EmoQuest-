@@ -5,6 +5,20 @@ import type { EstadoJuego, RegistroDiario } from '../types';
 import { misiones } from '../data/misiones';
 import { insignias } from '../data/insignias';
 import { NIVEL_MAXIMO, XP_POR_NIVEL, XP_DIARIO } from '../constants/game';
+import { obtenerFechaLocal } from '../utils/fecha';
+import {
+  obtenerProgreso,
+  crearProgresoInicial,
+  guardarProgreso,
+  type ProgresoRemoto,
+} from '../services/progresoService';
+import { obtenerRegistrosDiario, guardarRegistroDiario } from '../services/diarioService';
+
+interface EstadoSync {
+  uid: string | null;
+  sincronizando: boolean;
+  errorSync: string | null;
+}
 
 interface AccionesJuego {
   completarMision: (misionId: string, opcionId: string) => void;
@@ -14,9 +28,12 @@ interface AccionesJuego {
   actualizarRacha: () => void;
   setNombreUsuario: (nombre: string) => void;
   reiniciarJuego: () => void;
+  // Trae (o sube por primera vez) el progreso de esta cuenta desde Firestore.
+  // Se llama una vez por inicio de sesión; ver context/AuthContext.tsx.
+  vincularSesion: (uid: string) => Promise<void>;
 }
 
-type GameStore = EstadoJuego & AccionesJuego;
+type GameStore = EstadoJuego & EstadoSync & AccionesJuego;
 
 const estadoInicial: EstadoJuego = {
   nombreUsuario: 'Explorador',
@@ -29,6 +46,12 @@ const estadoInicial: EstadoJuego = {
   registrosDiarios: [],
   ultimoRegistro: null,
   respuestasMisiones: {},
+};
+
+const estadoSyncInicial: EstadoSync = {
+  uid: null,
+  sincronizando: false,
+  errorSync: null,
 };
 
 const calcularNivelFn = (xp: number): number => {
@@ -58,15 +81,29 @@ const calcularNuevaRacha = (rachaActual: number, ultimoRegistro: string | null, 
   const fechaHoy = new Date(`${hoy}T00:00:00`);
   const ayer = new Date(fechaHoy);
   ayer.setDate(ayer.getDate() - 1);
-  const fechaAyer = ayer.toISOString().split('T')[0];
+  const fechaAyer = obtenerFechaLocal(ayer);
 
   return ultimoRegistro === fechaAyer ? rachaActual + 1 : 1;
 };
+
+// Arma el objeto que se sube a Firestore a partir del estado completo del store.
+const extraerProgresoRemoto = (state: GameStore): ProgresoRemoto => ({
+  nombreUsuario: state.nombreUsuario,
+  xpTotal: state.xpTotal,
+  nivel: state.nivel,
+  xpParaSiguienteNivel: state.xpParaSiguienteNivel,
+  rachaActual: state.rachaActual,
+  misionesCompletadas: state.misionesCompletadas,
+  insigniasObtenidas: state.insigniasObtenidas,
+  respuestasMisiones: state.respuestasMisiones,
+  ultimoRegistro: state.ultimoRegistro,
+});
 
 export const useGameStore = create<GameStore>()(
   persist(
     (set, get) => ({
       ...estadoInicial,
+      ...estadoSyncInicial,
 
       calcularNivel: (xp: number) => calcularNivelFn(xp),
 
@@ -90,11 +127,18 @@ export const useGameStore = create<GameStore>()(
         });
 
         get().verificarInsignias();
+
+        const { uid } = get();
+        if (uid) {
+          guardarProgreso(uid, extraerProgresoRemoto(get())).catch(() => {
+            set({ errorSync: 'No se pudo guardar tu progreso en la nube. Se guardó en el dispositivo.' });
+          });
+        }
       },
 
       registrarDiario: (emoji: string, nota: string, etiquetas: string[]) => {
         const state = get();
-        const hoy = new Date().toISOString().split('T')[0];
+        const hoy = obtenerFechaLocal();
 
         const yaRegistroHoy = state.registrosDiarios.some(
           (r) => r.fecha === hoy
@@ -119,12 +163,22 @@ export const useGameStore = create<GameStore>()(
         });
 
         get().verificarInsignias();
+
+        const { uid } = get();
+        if (uid) {
+          guardarRegistroDiario(uid, nuevoRegistro).catch(() => {
+            set({ errorSync: 'No se pudo guardar tu registro del diario en la nube. Se guardó en el dispositivo.' });
+          });
+          guardarProgreso(uid, extraerProgresoRemoto(get())).catch(() => {
+            set({ errorSync: 'No se pudo guardar tu progreso en la nube. Se guardó en el dispositivo.' });
+          });
+        }
       },
 
       // Octalysis CD2: la racha visible crea momentum y motivación continua
       actualizarRacha: () => {
         const state = get();
-        const hoy = new Date().toISOString().split('T')[0];
+        const hoy = obtenerFechaLocal();
         set({ rachaActual: calcularNuevaRacha(state.rachaActual, state.ultimoRegistro, hoy) });
       },
 
@@ -151,10 +205,45 @@ export const useGameStore = create<GameStore>()(
 
       setNombreUsuario: (nombre: string) => {
         set({ nombreUsuario: nombre });
+
+        const { uid } = get();
+        if (uid) {
+          guardarProgreso(uid, { nombreUsuario: nombre }).catch(() => {
+            set({ errorSync: 'No se pudo guardar el nombre en la nube.' });
+          });
+        }
       },
 
       reiniciarJuego: () => {
-        set(estadoInicial);
+        set({ ...estadoInicial, ...estadoSyncInicial });
+      },
+
+      vincularSesion: async (uid: string) => {
+        set({ sincronizando: true, errorSync: null, uid });
+        try {
+          const remoto = await obtenerProgreso(uid);
+
+          if (remoto) {
+            // Ya existe progreso en la nube para esta cuenta (pudo haberse creado
+            // desde otro dispositivo): ese es el que manda.
+            const registrosDiarios = await obtenerRegistrosDiario(uid);
+            set({ ...remoto, registrosDiarios, uid });
+          } else {
+            // Primer inicio de sesión de esta cuenta y todavía no hay nada en la
+            // nube: subimos lo que haya localmente (por ejemplo, progreso hecho
+            // antes de registrarse) como punto de partida.
+            const progresoLocal = extraerProgresoRemoto(get());
+            await crearProgresoInicial(uid, progresoLocal);
+            const registrosDiarios = get().registrosDiarios;
+            for (const registro of registrosDiarios) {
+              await guardarRegistroDiario(uid, registro);
+            }
+          }
+        } catch {
+          set({ errorSync: 'No se pudo sincronizar con la nube. Revisa tu conexión e inténtalo de nuevo.' });
+        } finally {
+          set({ sincronizando: false });
+        }
       },
     }),
     {

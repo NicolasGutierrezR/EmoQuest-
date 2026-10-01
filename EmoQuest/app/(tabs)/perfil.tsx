@@ -19,6 +19,7 @@ import { XPBar } from '../../components/XPBar';
 import { InsigniaChip } from '../../components/InsigniaChip';
 import { insignias } from '../../data/insignias';
 import { Colors } from '../../constants/colors';
+import { useAuth } from '../../context/AuthContext';
 
 // Perfil: visualizacion del progreso SEL completo (Octalysis CD2 + CD6)
 export default function PerfilScreen() {
@@ -29,12 +30,22 @@ export default function PerfilScreen() {
   const misionesCompletadas = useGameStore((s) => s.misionesCompletadas);
   const insigniasObtenidas = useGameStore((s) => s.insigniasObtenidas);
   const setNombreUsuario = useGameStore((s) => s.setNombreUsuario);
+  const sincronizando = useGameStore((s) => s.sincronizando);
+  const errorSync = useGameStore((s) => s.errorSync);
+  const { cerrarSesion } = useAuth();
 
   const { xpEnNivelActual, xpRangoNivel, esNivelMaximo } = useXP();
   const insigniasProgress = useInsigniaProgress();
   const competenciaStats = useCompetenciaStats();
   const [modalVisible, setModalVisible] = useState(false);
   const [nuevoNombre, setNuevoNombre] = useState(nombreUsuario);
+
+  const handleCerrarSesion = () => {
+    Alert.alert('Cerrar sesión', '¿Seguro que quieres cerrar sesión?', [
+      { text: 'Cancelar', style: 'cancel' },
+      { text: 'Cerrar sesión', style: 'destructive', onPress: () => cerrarSesion() },
+    ]);
+  };
 
   const handleGuardarNombre = () => {
     const nombre = nuevoNombre.trim();
@@ -49,6 +60,18 @@ export default function PerfilScreen() {
   return (
     <SafeAreaView style={styles.safeArea}>
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+
+        {/* Estado de sincronización con la nube */}
+        {sincronizando && (
+          <View style={styles.syncBanner}>
+            <Text style={styles.syncBannerTexto}>☁️ Sincronizando progreso…</Text>
+          </View>
+        )}
+        {!sincronizando && errorSync && (
+          <View style={[styles.syncBanner, styles.syncBannerError]}>
+            <Text style={styles.syncBannerTexto}>⚠️ {errorSync}</Text>
+          </View>
+        )}
 
         {/* Avatar hero */}
         <View style={styles.heroSeccion}>
@@ -130,6 +153,11 @@ export default function PerfilScreen() {
             })}
           </View>
         </View>
+
+        {/* Cerrar sesión */}
+        <TouchableOpacity style={styles.cerrarSesionBtn} onPress={handleCerrarSesion}>
+          <Text style={styles.cerrarSesionTexto}>Cerrar sesión</Text>
+        </TouchableOpacity>
       </ScrollView>
 
       {/* Modal nombre */}
@@ -172,6 +200,16 @@ const cardShadow = {
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: Colors.background },
   scroll: { padding: 20, paddingBottom: 110 },
+
+  syncBanner: {
+    backgroundColor: Colors.primaryMuted,
+    borderRadius: 16,
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    marginBottom: 14,
+  },
+  syncBannerError: { backgroundColor: Colors.orangeLight },
+  syncBannerTexto: { fontSize: 13, fontWeight: '600', color: Colors.textSecondary, textAlign: 'center' },
 
   heroSeccion: { alignItems: 'center', marginBottom: 24 },
   nombre: { fontSize: 24, fontWeight: '800', color: Colors.textPrimary, marginTop: 14, letterSpacing: -0.3 },
@@ -243,6 +281,16 @@ const styles = StyleSheet.create({
     ...cardShadow,
   },
   insigniasGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-start', gap: 8 },
+
+  cerrarSesionBtn: {
+    marginTop: 24,
+    paddingVertical: 14,
+    borderRadius: 100,
+    borderWidth: 1.5,
+    borderColor: Colors.orange,
+    alignItems: 'center',
+  },
+  cerrarSesionTexto: { color: Colors.orangeDark, fontWeight: '700', fontSize: 14 },
 
   modalFondo: { flex: 1, backgroundColor: 'rgba(14,11,34,0.6)', justifyContent: 'center', alignItems: 'center', paddingHorizontal: 24 },
   modalContenido: { backgroundColor: Colors.surface, borderRadius: 28, padding: 28, width: '100%', maxWidth: 400 },
