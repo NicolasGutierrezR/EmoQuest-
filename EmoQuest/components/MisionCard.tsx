@@ -38,7 +38,6 @@ export const MisionCard: React.FC<MisionCardProps> = ({ mision, onPress, complet
       <TouchableOpacity
         style={styles.card}
         onPress={onPress}
-        disabled={completada}
         activeOpacity={0.82}
       >
         {/* Overlay de completada */}
@@ -46,6 +45,7 @@ export const MisionCard: React.FC<MisionCardProps> = ({ mision, onPress, complet
           <View style={[styles.overlay, { backgroundColor: colorFondo }]}>
             <Text style={[styles.overlayIcono, { color: colorAcento }]}>✅</Text>
             <Text style={[styles.overlayTexto, { color: colorAcento }]}>Completada · +{xpMax} XP</Text>
+            <Text style={[styles.overlayToque, { color: colorAcento }]}>Toca para revisar</Text>
           </View>
         )}
 
@@ -94,6 +94,7 @@ const styles = StyleSheet.create({
   },
   overlayIcono: { fontSize: 36, fontWeight: '800' },
   overlayTexto: { fontSize: 14, fontWeight: '700', marginTop: 4 },
+  overlayToque: { fontSize: 11, fontWeight: '600', marginTop: 6, opacity: 0.85 },
 
   headerStrip: {
     flexDirection: 'row',
