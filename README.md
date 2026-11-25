@@ -4,7 +4,6 @@ Este es el repositorio del Trabajo de Grado de Nicolás Gutiérrez Ramírez, tit
 
 EmoQuest es una aplicación móvil gamificada de Aprendizaje Socioemocional (ASE) cuyo objetivo es contribuir al fortalecimiento de la educación emocional en jóvenes de los primeros semestres de la Universidad del Valle seccional Tuluá. Su diseño se basa en el Pentágono de competencias emocionales de Bisquerra, la Teoría de la Autodeterminación y el marco Octalysis. El usuario progresa a través de 10 misiones situacionales distribuidas en 5 niveles (una competencia por nivel), registra su estado de ánimo en un diario emocional, acumula experiencia (XP), mantiene una racha diaria y gana insignias. La aplicación está construida con React Native y Expo, usa Zustand con AsyncStorage para guardar el progreso en el dispositivo y Firebase (Authentication y Firestore) para las cuentas de usuario y el respaldo en la nube.
 
-El detalle de los requisitos funcionales se encuentra en [REQUISITOS_FUNCIONALES.md](REQUISITOS_FUNCIONALES.md).
 
 ## Cómo probar la ejecución
 
