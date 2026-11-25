@@ -69,14 +69,8 @@ Contiene el proyecto de Expo con el código fuente de la aplicación móvil.
 - constants, types y utils: constantes del juego, tipos del dominio y manejo de fechas.
 - __tests__: pruebas unitarias con Jest.
 
-REQUISITOS_FUNCIONALES.md:
-Contiene los requisitos funcionales de la aplicación, agrupados en doce módulos (RF-01 a RF-12).
-
 firestore.rules:
 Contiene las reglas de seguridad de Cloud Firestore.
-
-prompt_emoquest.md:
-Contiene el prompt utilizado para generar el proyecto base de la aplicación.
 
 ## Arquitectura de datos
 
